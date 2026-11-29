@@ -9,97 +9,69 @@
   <meta property="og:title" content="Kamron Soltani | Portfolio" />
   <meta property="og:description" content="Projects, resume and film photography: as a clean portfolio, or as a chrome 3D world you can fly around." />
   <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#111111" />
   <script>
     // old links like kamronsoltani.com/#projects pointed at the classic homepage: send them straight there
     if (location.hash && location.hash.length > 1) location.replace("classic.html" + location.hash);
   </script>
-  <link rel="stylesheet" href="styles.css?v=film16" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;800&display=swap" />
   <style>
-    .pick { padding: clamp(28px, 6vh, 64px) 0 var(--section-space); }
-    .pick-intro { margin-bottom: 30px; }
-    .pick-intro h1 .name { color: var(--primary); text-decoration: underline dotted; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-    .pick-intro p { margin: 14px 0 0; max-width: 62ch; color: var(--text-muted); font-size: 1.05rem; }
-    .pick-intro p b { color: var(--text); }
-    .pick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: stretch; }
-    a.pick-card { color: inherit; text-decoration: none; transition: var(--tile-lift-transition); }
-    a.pick-card:hover, a.pick-card:focus-visible { transform: var(--tile-lift-transform); border-color: var(--tile-lift-border); box-shadow: 9px 9px 0 var(--shadow-deep); }
-    a.pick-card:active { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--shadow-deep); }
-    a.pick-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-    .pick-shot { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 2px solid var(--border); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--shadow-deep); background: #1a1410; margin-bottom: 16px; }
-    .pick-shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
-    a.pick-card:hover .pick-shot img { transform: scale(1.03); }
-    .pick-card h2 { margin: 0 0 6px; font-size: 1.7rem; }
-    .pick-card h2 span { color: var(--primary); }
-    .pick-card p { margin: 0; color: var(--text-muted); flex: 1; }
-    .pick-go { align-self: flex-start; margin-top: 18px; color: #fff4e3; background: var(--primary); border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--shadow-deep); border-radius: var(--radius); padding: 9px 16px; font-weight: 700; font-family: var(--headline-font); }
-    a.pick-card:hover .pick-go { background: var(--accent); }
-    .pick-key { display: inline-block; margin-left: 10px; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 4px; font-size: .75rem; line-height: 1.5; opacity: .8; }
-    .pick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-    .pick-chips span { font-size: .72rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--subaccent); border: 1px solid var(--border); background: var(--section-h2-fill); border-radius: 999px; padding: 1px 9px; }
-    .pick-note { margin-top: 30px; color: var(--text-muted); font-size: .92rem; }
-    .pick-header-note { color: var(--text-muted); font-weight: 700; font-family: var(--headline-font); font-size: 1rem; }
-    @media (max-width: 860px) {
-      .container { width: min(1200px, 92%); }
-      .pick-grid { grid-template-columns: 1fr; gap: 26px; }
-      .pick-header-note { display: none; }
-      .pick-intro { margin-bottom: 18px; }
-      .pick { padding-top: 18px; }
-      .pick-intro h1 { font-size: 1.9rem; }
-      .pick-intro p { font-size: .95rem; margin-top: 8px; }
-      .pick-chips { display: none; }
-      .pick-shot { aspect-ratio: 21 / 9; margin-bottom: 12px; }
-      .pick-card h2 { font-size: 1.4rem; }
-      .pick-card p { font-size: .92rem; }
-      .pick-go { margin-top: 12px; }
-      .pick-grid { gap: 18px; }
+    :root { --red: #ff3d14; --blue: #2340ff; --ink: #111; --paper: #f4f1ea; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--ink); }
+    body { font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+    .pick { position: fixed; inset: 0; display: flex; gap: 0; }
+    .opt {
+      position: relative; flex: 1 1 0; display: flex; align-items: flex-end;
+      padding: clamp(18px, 3vw, 40px); text-decoration: none; overflow: hidden; container-type: size; min-width: 0; min-height: 0;
+      transition: flex-grow .5s cubic-bezier(.6, 0, .2, 1);
     }
-    @media (hover: none) { .pick-key { display: none; } }
-    @media (prefers-reduced-motion: reduce) { a.pick-card, .pick-shot img { transition: none; } }
+    .a { background: var(--red); color: var(--ink); }
+    .b { background: var(--blue); color: var(--paper); }
+    .word { margin: 0; font-weight: 800; font-size: min(17.5cqw, 40cqh); line-height: .8; white-space: nowrap; letter-spacing: -.06em; transition: transform .5s cubic-bezier(.6, 0, .2, 1); }
+    .num { position: absolute; top: clamp(18px, 3vw, 40px); left: clamp(18px, 3vw, 40px); font-weight: 500; font-size: 1rem; letter-spacing: .02em; }
+    .go {
+      position: absolute; top: clamp(12px, 2.4vw, 32px); right: clamp(14px, 2.6vw, 36px);
+      display: inline-flex; align-items: center; gap: .55em; padding: .55em 1.1em .55em 1.25em;
+      border: 2px solid currentColor; border-radius: 999px; font-weight: 800; font-size: clamp(.95rem, 1.3vw, 1.15rem); letter-spacing: -.01em;
+      transition: background .2s, color .2s;
+    }
+    .arr { display: inline-block; animation: nudge 1.6s cubic-bezier(.6, 0, .2, 1) infinite; }
+    .b .arr { animation-delay: .8s; }
+    @keyframes nudge { 0%, 55%, 100% { transform: translateX(0); } 25% { transform: translateX(5px); } }
+    .dot {
+      position: fixed; left: 50%; top: 50%; width: clamp(56px, 7vw, 92px); aspect-ratio: 1; z-index: 2;
+      transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); pointer-events: none;
+      transition: left .5s cubic-bezier(.6, 0, .2, 1), top .5s cubic-bezier(.6, 0, .2, 1);
+    }
+    @media (hover: hover) {
+      .a:hover .go { background: var(--ink); color: var(--red); }
+      .b:hover .go { background: var(--paper); color: var(--blue); }
+      .opt:hover .arr { animation: none; transform: translateX(4px); }
+    }
+    .opt:focus-visible { outline: 4px solid var(--ink); outline-offset: -10px; }
+    .b:focus-visible { outline-color: var(--paper); }
+    @media (max-aspect-ratio: 1 / 1) {
+      .pick { flex-direction: column; }
+      .a { align-items: flex-start; } .a .word { margin-top: 62px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .opt, .word, .go, .dot { transition: none; } .arr { animation: none; } }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container nav-wrap">
-      <a class="brand" href="index.html">Kamron Soltani</a>
-      <span class="pick-header-note">Pick a version ↓</span>
-    </div>
-  </header>
-  <main>
-    <section class="pick">
-      <div class="container">
-        <div class="hero-panel pick-intro">
-          <p class="eyebrow">Welcome</p>
-          <h1>Hi, I&rsquo;m <span class="name">Kamron</span>!</h1>
-          <p>I&rsquo;m a mechanical engineer (<b>UC Berkeley</b> M.S.) working on <b>mechatronics</b>, <b>product design</b> and <b>physical systems</b>. There are two versions of this portfolio. Pick one; you can switch any time.</p>
-        </div>
-        <div class="pick-grid">
-          <a class="hero-panel pick-card" href="classic.html" data-k="1">
-            <p class="eyebrow">Classic</p>
-            <div class="pick-shot"><img src="assets/chooser/classic.jpg" alt="Preview of the classic portfolio" width="800" height="600" /></div>
-            <div class="pick-chips"><span>Quick</span><span>Easy to read</span><span>Phone friendly</span></div>
-            <h2>The <span>normal</span> one</h2>
-            <p>Projects, film photography, resume and contact, laid out on clean pages.</p>
-            <span class="pick-go">Open the portfolio →<span class="pick-key">1</span></span>
-          </a>
-          <a class="hero-panel pick-card" href="world.html" data-k="2">
-            <p class="eyebrow">3D · Y2K</p>
-            <div class="pick-shot"><img src="assets/chooser/world.jpg" alt="Preview of the 3D chrome world" width="800" height="600" /></div>
-            <div class="pick-chips"><span>Interactive</span><span>Sound on</span><span>Best on a laptop</span></div>
-            <h2>The <span>cool</span> one ✦</h2>
-            <p>The same work inside a chrome 3D world you fly around: live TVs, volcanoes, parachuting aliens.</p>
-            <span class="pick-go">Enter the world →<span class="pick-key">2</span></span>
-          </a>
-        </div>
-        <p class="pick-note">Same projects and photos in both versions.</p>
-      </div>
-    </section>
+  <main class="pick" aria-label="Choose a version of the portfolio">
+    <a class="opt a" href="classic.html" data-k="1"><span class="num">01</span><span class="go">Enter <span class="arr" aria-hidden="true">→</span></span><p class="word">Professional</p></a>
+    <a class="opt b" href="world.html" data-k="2"><span class="num">02</span><span class="go">Enter <span class="arr" aria-hidden="true">→</span></span><p class="word">Personal</p></a>
+    <span class="dot" aria-hidden="true"></span>
   </main>
   <script>
     // warm up whichever one you're leaning toward
     const warmed = new Set();
     const warm = (href) => { if (warmed.has(href)) return; warmed.add(href); const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l); };
-    document.querySelectorAll(".pick-card").forEach((c) => { ["pointerenter", "focus", "touchstart"].forEach((ev) => c.addEventListener(ev, () => warm(c.getAttribute("href")), { passive: true })); });
-    addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; const c = document.querySelector(`.pick-card[data-k="${e.key}"]`); if (c) location.href = c.getAttribute("href"); });
+    document.querySelectorAll(".opt").forEach((c) => { ["pointerenter", "focus", "touchstart"].forEach((ev) => c.addEventListener(ev, () => warm(c.getAttribute("href")), { passive: true })); });
+    addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; const c = document.querySelector(`.opt[data-k="${e.key}"]`); if (c) location.href = c.getAttribute("href"); });
     (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => warm("classic.html"));
   </script>
 </body>

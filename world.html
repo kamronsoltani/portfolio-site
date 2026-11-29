@@ -1681,8 +1681,9 @@
       if (!sfx) { sfx = ctx.createGain(); sfx.gain.value = .8; sfx.connect(ctx.destination); const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .03), ctx.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; clickBuf = b; }
       const env = (g, peak, dur, at = t) => { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + .0015); g.gain.exponentialRampToValueAtTime(.0001, at + dur); };
       const tone = (f, peak, dur, at = t, type = "sine", drop = 1) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); if (drop !== 1) o.frequency.exponentialRampToValueAtTime(f * drop, at + dur * .7); env(g, peak, dur, at); o.connect(g); g.connect(sfx); o.start(at); o.stop(at + dur + .02); };
-      const tick = (hpF, peak, dur) => { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = clickBuf; f.type = "highpass"; f.frequency.value = hpF; env(g, peak, dur); n.connect(f); f.connect(g); g.connect(sfx); n.start(t); n.stop(t + .03); };
-      if (hit) { tick(4200, .32, .012); tone(1568, .2, .09); tone(3136, .07, .06); tone(2349, .17, .12, t + .055); tone(4698, .05, .07, t + .055); }
+      const tick = (hpF, peak, dur, at = t, type = "highpass", q = .7) => { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = clickBuf; f.type = type; f.frequency.value = hpF; f.Q.value = q; env(g, peak, dur, at); n.connect(f); f.connect(g); g.connect(sfx); n.start(at); n.stop(at + .03); };
+      // hit: a tight mechanical click-clack (like a good switch), no musical notes
+      if (hit) { tick(3400, .5, .009, t, "bandpass", .9); tone(1250, .16, .022, t, "sine", .7); tone(165, .3, .055, t, "sine", .5); tick(5200, .16, .006, t + .042, "bandpass", 1.2); tone(1600, .05, .015, t + .042, "sine", .8); }
       else { tick(1400, .2, .01); tone(300, .28, .07, t, "sine", .45); tone(150, .12, .05, t, "triangle", .6); } }
   };
 })();
