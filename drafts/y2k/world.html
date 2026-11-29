@@ -407,6 +407,7 @@
   .hint::after { content: ""; position: absolute; left: calc(50% - var(--dx)); width: 9px; height: 9px; margin-left: -6px; background: #c9d0d8; border: 1.5px solid #59616b; transform: rotate(45deg); }
   .hint.above { transform: translate(calc(-50% + var(--dx)), calc(-100% - 16px)); } .hint.above::after { bottom: -5px; border-top: 0; border-left: 0; }
   .hint.below { transform: translate(calc(-50% + var(--dx)), 16px); } .hint.below::after { top: -5px; border-bottom: 0; border-right: 0; }
+  .hint.flat::after { display: none; }
   .hint.center { transform: translate(-50%, -50%); } .hint.center::after { display: none; }
   .hint.on .pill { animation: hintbob 2.4s ease-in-out infinite; }
   @keyframes hintbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
@@ -1484,7 +1485,7 @@
   /* =========================================================
      CAMERA: floaty drift; drag to orbit; opening a section flies to its monument
      ========================================================= */
-  const orbit = new THREE.OrbitControls(camera, cv); orbit.enableDamping = true; orbit.dampingFactor = .07; orbit.maxPolarAngle = Math.PI * .49; orbit.minDistance = 25; orbit.maxDistance = 2400; orbit.enablePan = false; orbit.rotateSpeed = .6; orbit.zoomSpeed = .8;
+  const orbit = new THREE.OrbitControls(camera, cv); orbit.enableDamping = true; orbit.dampingFactor = .07; orbit.maxPolarAngle = Math.PI * .49; orbit.minDistance = 25; orbit.maxDistance = 2400; orbit.enablePan = MOBILE; orbit.screenSpacePanning = true; orbit.panSpeed = .9; orbit.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }; orbit.rotateSpeed = .6; orbit.zoomSpeed = .8;
   let userT = -1e9, el = 0, mx = 0, my = 0;
   let ptrDown = false, dragging = false, pdx = 0, pdy = 0;
   cv.addEventListener("pointerdown", (e) => { ptrDown = true; dragging = false; pdx = e.clientX; pdy = e.clientY; });
@@ -1613,7 +1614,7 @@
     else if (FX.dive) { camera.position.lerp(orbit.target, lerpK(3, dt)); }
     else if (FOCUS && focusPose(FOCUS) && idle) { camera.position.lerp(dPos, lerpK(3.4, dt)); orbit.target.lerp(dTar, lerpK(4.2, dt)); }
     else if (idle) { focusKey = null; drift(el); camera.position.lerp(dPos, lerpK(1.8, dt)); orbit.target.lerp(dTar, lerpK(2.2, dt)); }
-    document.body.classList.toggle("focused", !!FOCUS); orbit.update(); camera.up.set(0, 1, 0);
+    document.body.classList.toggle("focused", !!FOCUS); orbit.update(); if (!isFinite(camera.position.x + camera.position.y + camera.position.z + orbit.target.x + orbit.target.y + orbit.target.z)) { drift(el); camera.position.copy(dPos); orbit.target.copy(dTar); orbit.update(); } { const T = orbit.target, cx = Math.max(-420, Math.min(420, T.x)) - T.x, cy = Math.max(0, Math.min(260, T.y)) - T.y, cz = Math.max(-520, Math.min(320, T.z)) - T.z; if (cx || cy || cz) { T.x += cx; T.y += cy; T.z += cz; camera.position.x += cx; camera.position.y += cy; camera.position.z += cz; } } camera.up.set(0, 1, 0);
 
     if ((needPick || (el % 1 < dt)) && lastE) { needPick = false; const o = pick(lastE); hot = o && o.userData.go ? (o.userData.go === "project" ? "projects" : o.userData.go) : null; cv.classList.toggle("hot", !!o);
       if (o) { tipEl.firstElementChild.textContent = tipText(o); tipEl.style.left = lastE.clientX + "px"; tipEl.style.top = lastE.clientY + "px"; tipEl.classList.add("on"); } else tipEl.classList.remove("on"); }
@@ -1684,7 +1685,7 @@
     const at = (el) => el.getBoundingClientRect();
     const screenOf = (obj) => { if (!obj) return null; const v = new THREE.Vector3(); obj.getWorldPosition(v); v.project(camera); if (v.z > 1 || Math.abs(v.x) > .92 || Math.abs(v.y) > .92) return null; return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
     const STEPS = [
-      () => show(MOBILE ? 'drag to look around <i class="drag">⟷</i>' : 'drag to look around <i class="drag">⟷</i><i>scroll to zoom</i>', innerWidth / 2, innerHeight * (MOBILE ? .7 : .56), "center"),
+      () => { const r = at($("#dock")); return show(MOBILE ? 'drag to look <i class="drag">⟷</i><i>2 fingers to move</i>' : 'drag to look around <i class="drag">⟷</i><i>scroll to zoom</i>', r.left + r.width / 2, r.top + 2, "above flat"); },
       () => { const M = MON.projects, p = M && screenOf(M.labelMesh || M.g); return p ? show(MOBILE ? "tap anything with a sign" : "click anything with a sign", p[0], p[1] - 14, "above") : false; },
       () => { const r = at($("#dock")); return show("or jump straight to a section", r.left + r.width / 2, r.top - 2, "above"); },
       () => { const b = $("#snd"); if (b.getAttribute("aria-pressed") === "true") return false; const r = at(b), up = r.top > innerHeight / 2; return show(MOBILE ? "sound is off · tap for ambience" : "sound is off · click for ambience", r.left + r.width / 2, up ? r.top - 2 : r.bottom + 2, up ? "above" : "below"); },
