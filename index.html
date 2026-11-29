@@ -18,53 +18,54 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;800&display=swap" />
   <style>
-    :root { --red: #ff3d14; --blue: #2340ff; --ink: #111; --paper: #f4f1ea; }
+    :root { --red: #ff3d14; --blue: #2340ff; --ink: #111; --paper: #f4f1ea; --ease: cubic-bezier(.6, 0, .2, 1); }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--ink); }
-    body { font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
-    .pick { position: fixed; inset: 0; display: flex; gap: 0; }
+    body { font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+    .pick { position: fixed; inset: 0; display: flex; }
     .opt {
-      position: relative; flex: 1 1 0; display: flex; align-items: flex-end;
-      padding: clamp(18px, 3vw, 40px); text-decoration: none; overflow: hidden; container-type: size; min-width: 0; min-height: 0;
-      transition: flex-grow .5s cubic-bezier(.6, 0, .2, 1);
+      position: relative; flex: 1 1 0; min-width: 0; min-height: 0; container-type: size;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(7cqh, 44px);
+      text-decoration: none; overflow: hidden; transition: filter .35s var(--ease);
     }
     .a { background: var(--red); color: var(--ink); }
     .b { background: var(--blue); color: var(--paper); }
-    .word { margin: 0; font-weight: 800; font-size: min(17.5cqw, 40cqh); line-height: .8; white-space: nowrap; letter-spacing: -.06em; transition: transform .5s cubic-bezier(.6, 0, .2, 1); }
-    .num { position: absolute; top: clamp(18px, 3vw, 40px); left: clamp(18px, 3vw, 40px); font-weight: 500; font-size: 1rem; letter-spacing: .02em; }
+    .word { margin: 0; font-weight: 800; font-size: min(14.5cqw, 26cqh); line-height: .85; white-space: nowrap; letter-spacing: -.06em; }
+    /* the button: a big solid circle with an arrow, right under the word */
     .go {
-      position: absolute; top: clamp(12px, 2.4vw, 32px); right: clamp(14px, 2.6vw, 36px);
-      display: inline-flex; align-items: center; gap: .55em; padding: .55em 1.1em .55em 1.25em;
-      border: 2px solid currentColor; border-radius: 999px; font-weight: 800; font-size: clamp(.95rem, 1.3vw, 1.15rem); letter-spacing: -.01em;
-      transition: background .2s, color .2s;
+      display: grid; place-items: center; width: clamp(64px, min(16cqw, 20cqh), 104px); aspect-ratio: 1; border-radius: 50%;
+      font-weight: 500; font-size: clamp(1.6rem, min(5.5cqw, 7cqh), 2.6rem); line-height: 1;
+      transition: transform .3s var(--ease), box-shadow .3s var(--ease);
     }
-    .arr { display: inline-block; animation: nudge 1.6s cubic-bezier(.6, 0, .2, 1) infinite; }
-    .b .arr { animation-delay: .8s; }
-    @keyframes nudge { 0%, 55%, 100% { transform: translateX(0); } 25% { transform: translateX(5px); } }
+    .a .go { background: var(--ink); color: var(--red); box-shadow: 0 0 0 0 rgba(17, 17, 17, .35); }
+    .b .go { background: var(--paper); color: var(--blue); box-shadow: 0 0 0 0 rgba(244, 241, 234, .35); }
+    .go i { font-style: normal; display: block; animation: nudge 1.8s var(--ease) infinite; }
+    .b .go i { animation-delay: .9s; }
+    .go { animation: ping 1.8s var(--ease) infinite; } .b .go { animation-delay: .9s; }
+    @keyframes nudge { 0%, 60%, 100% { transform: translateX(0); } 30% { transform: translateX(6px); } }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 var(--ring); } 70%, 100% { box-shadow: 0 0 0 18px transparent; } }
+    .a { --ring: rgba(17, 17, 17, .3); } .b { --ring: rgba(244, 241, 234, .35); }
     .dot {
-      position: fixed; left: 50%; top: 50%; width: clamp(56px, 7vw, 92px); aspect-ratio: 1; z-index: 2;
-      transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); pointer-events: none;
-      transition: left .5s cubic-bezier(.6, 0, .2, 1), top .5s cubic-bezier(.6, 0, .2, 1);
+      position: fixed; left: 50%; top: 50%; z-index: 2; width: clamp(64px, 7vw, 96px); aspect-ratio: 1; transform: translate(-50%, -50%);
+      display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); pointer-events: none;
+      font-weight: 800; font-size: clamp(.68rem, .9vw, .85rem); letter-spacing: .02em; text-transform: uppercase; text-align: center; line-height: 1.05;
     }
     @media (hover: hover) {
-      .a:hover .go { background: var(--ink); color: var(--red); }
-      .b:hover .go { background: var(--paper); color: var(--blue); }
-      .opt:hover .arr { animation: none; transform: translateX(4px); }
+      .pick:has(.a:hover) .b, .pick:has(.b:hover) .a { filter: brightness(.55) saturate(.7); }
+      .opt:hover .go { transform: scale(1.12); animation: none; }
+      .opt:hover .go i { animation: none; transform: translateX(3px); }
     }
-    .opt:focus-visible { outline: 4px solid var(--ink); outline-offset: -10px; }
-    .b:focus-visible { outline-color: var(--paper); }
-    @media (max-aspect-ratio: 1 / 1) {
-      .pick { flex-direction: column; }
-      .a { align-items: flex-start; } .a .word { margin-top: 62px; }
-    }
-    @media (prefers-reduced-motion: reduce) { .opt, .word, .go, .dot { transition: none; } .arr { animation: none; } }
+    .opt:active .go { transform: scale(.94); }
+    .opt:focus-visible { outline: 4px solid currentColor; outline-offset: -12px; }
+    @media (max-aspect-ratio: 1 / 1) { .pick { flex-direction: column; } }
+    @media (prefers-reduced-motion: reduce) { .opt, .go { transition: none; } .go, .go i { animation: none; } }
   </style>
 </head>
 <body>
   <main class="pick" aria-label="Choose a version of the portfolio">
-    <a class="opt a" href="classic.html" data-k="1"><span class="num">01</span><span class="go">Enter <span class="arr" aria-hidden="true">→</span></span><p class="word">Professional</p></a>
-    <a class="opt b" href="world.html" data-k="2"><span class="num">02</span><span class="go">Enter <span class="arr" aria-hidden="true">→</span></span><p class="word">Personal</p></a>
-    <span class="dot" aria-hidden="true"></span>
+    <a class="opt a" href="classic.html" data-k="1" aria-label="Professional: open the portfolio"><p class="word">Professional</p><span class="go" aria-hidden="true"><i>→</i></span></a>
+    <a class="opt b" href="world.html" data-k="2" aria-label="Personal: enter the 3D world"><p class="word">Personal</p><span class="go" aria-hidden="true"><i>→</i></span></a>
+    <span class="dot" aria-hidden="true">pick<br />one</span>
   </main>
   <script>
     // warm up whichever one you're leaning toward

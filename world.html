@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Kamron Soltani · Mechanical Engineer</title>
 <meta name="description" content="Kamron Soltani: mechanical engineer (UC Berkeley M.S.) working on mechatronics, product design and physical systems. Projects, resume, and 35mm film photography." />
 <meta name="author" content="Kamron Soltani" />
@@ -361,17 +361,32 @@
   #tvmodal .nm { flex: 1; min-width: 120px; font: bold 12px Verdana, Tahoma, sans-serif; color: #ffd76a; }
   #tvmodal .nm::before { content: "● LIVE  "; color: #ff2d55; }
   #tvmodal .tip2 { width: 100%; font: 10px Verdana, sans-serif; color: #aab; }
+  #home { position: fixed; left: 16px; top: 16px; z-index: 31; padding: 9px 16px; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(-8px); transition: opacity .2s, transform .2s; }
+  body.focused #home { opacity: 1; pointer-events: auto; transform: none; }
+  body:has(#win.on) #home { opacity: 0; pointer-events: none; }
   /* ===== phones: the page windows go full-screen, single column ===== */
   @media (max-width: 820px) {
-    #win { left: 2vw !important; right: 2vw !important; top: 5vh !important; bottom: 2vh !important; width: auto !important; }
+    #win { left: 8px !important; right: 8px !important; top: calc(env(safe-area-inset-top) + 8px) !important; bottom: calc(env(safe-area-inset-bottom) + 8px) !important; width: auto !important; }
+    body:has(#win.on) #snd, body:has(#win.on) #swap { opacity: 0; pointer-events: none; }
     #view { padding: 14px 14px 22px !important; }
     .hero, .two, .pd-body { grid-template-columns: 1fr !important; }
     .st-fig.side { float: none !important; width: 100% !important; margin: 14px 0 !important; }
     .pj-nav { flex-wrap: wrap !important; gap: 8px; }
     #win .bar .x { padding: 10px 14px !important; }
-    #snd { right: 10px; bottom: 10px; }
-    #swap { right: 104px; bottom: 10px; }
-    #tvbar { bottom: 54px; }
+    /* top corners: sound + switch; bottom: big section buttons */
+    #snd { right: 12px; top: calc(env(safe-area-inset-top) + 12px); bottom: auto; padding: 9px 13px; font-size: 11px; }
+    #swap { right: auto; left: 12px; top: calc(env(safe-area-inset-top) + 12px); bottom: auto; padding: 9px 13px; font-size: 11px; }
+    #home { left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translate(-50%, -8px); }
+    body.focused #home { transform: translate(-50%, 0); }
+    #dock { position: fixed !important; left: 12px !important; right: 12px !important; bottom: calc(env(safe-area-inset-bottom) + 12px) !important; top: auto !important; width: auto !important; height: auto !important; overflow: visible !important; clip-path: none !important; transform: none !important; padding: 0 !important; background: none !important; filter: none !important; z-index: 30; }
+    #dock .in { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 8px !important; padding: 0 !important; background: none !important; clip-path: none !important; }
+    #dock .nm, #dock .wx, #dock .eggs { display: none !important; }
+    #dock .in button { min-height: 48px; padding: 0 6px !important; font: bold 13px Verdana, Tahoma, Geneva, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; text-shadow: 0 1px 2px #000 !important; border: 1px solid rgba(255,255,255,.55) !important; border-radius: 14px !important; animation: none !important; transform: none !important;
+      background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.07) 50%, rgba(0,0,0,.25) 51%, rgba(255,255,255,.1)), linear-gradient(115deg, rgba(120,100,160,.55), rgba(60,60,100,.55) 50%, rgba(140,100,170,.55)) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(0,0,0,.5) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    #dock .in button:active, #dock .in button.on { color: #ffd76a !important; border-color: rgba(255,215,106,.9) !important; }
+    body:has(#win.on) #dock, body:has(#tvmodal.on) #dock { display: none !important; }
+    #tvbar { bottom: calc(env(safe-area-inset-bottom) + 132px); flex-wrap: wrap; justify-content: center; width: calc(100% - 24px); }
     .lbnav { width: 44px; height: 44px; }
   }
   @media (max-width: 1200px) { #dock .eggs { display: none; } #win { width: 64vw; } #dock button { padding: 8px 10px 7px; } }
@@ -386,6 +401,7 @@
 <div id="tvbar" role="toolbar" aria-label="TV controls"><button class="glassbtn" data-a="snd">🔇 unmute</button><button class="glassbtn" data-a="watch">▶ watch</button><button class="glassbtn" data-a="next">⟳ next channel</button></div>
 <button id="snd" class="glassbtn" aria-pressed="true" title="ambient sound">♪ sound on</button>
 <a id="swap" class="glassbtn" href="classic.html">⇄ normal site</a>
+<button id="home" class="glassbtn" aria-label="Back to the start">⟲ back</button>
 <div id="tvmodal" role="dialog" aria-label="Live TV"><div class="box"><div class="scr"><iframe title="live TV" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div class="row"><span class="nm"></span><button class="glassbtn" data-a="next">⟳ next channel</button><button class="glassbtn" data-a="close">close ✕</button><div class="tip2">starts muted. tap the speaker in the player to hear it.</div></div></div></div>
 <div id="toast" role="status"><span></span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nagel" color-interpolation-filters="sRGB">
@@ -1420,10 +1436,12 @@
   cv.addEventListener("wheel", () => { userT = performance.now(); }, { passive: true });
   const dPos = new THREE.Vector3(), dTar = new THREE.Vector3();
   const homeK = () => { const hh = Math.atan(Math.tan(21 * Math.PI / 180) * camera.aspect); return Math.max(1, Math.tan(34.5 * Math.PI / 180) / Math.tan(hh)); };
-  const INTRO = { t: 0, dur: 3.4, p0: new THREE.Vector3(-260, 430, 1050), t0: new THREE.Vector3(0, 30, -420) };
-  camera.position.copy(INTRO.p0); orbit.target.copy(INTRO.t0);
+  // no intro swoop: the camera starts at the home view
+  const INTRO = { t: 1, dur: 3.4, p0: new THREE.Vector3(), t0: new THREE.Vector3() };
   const drift = (t) => { const k = homeK(); dPos.set(Math.sin(t * .11) * 12 + mx * 14, HOME.cam.y + Math.sin(t * .09) * 4 - my * 6, HOME.tar.z + (HOME.cam.z - HOME.tar.z) * k + Math.sin(t * .07) * 6);
-    dTar.set(HOME.tar.x + Math.sin(t * .08) * 5, HOME.tar.y + Math.sin(t * .06) * 2, HOME.tar.z); };
+    dTar.set(HOME.tar.x + Math.sin(t * .08) * 5, HOME.tar.y + Math.sin(t * .06) * 2 + Math.max(0, Math.min(1, (1 - camera.aspect) / .55)) * 95, HOME.tar.z); };
+  drift(0); camera.position.copy(dPos); orbit.target.copy(dTar);
+  document.getElementById("home").addEventListener("click", () => goHome());
   function goHome() { if (typeof setSound === "function") setSound(null); FOCUS = null; userT = -1e9; win.classList.remove("on"); mark(null); view.querySelectorAll("video").forEach((v) => v.pause()); FX.name = 1.2; }
   let focusKey = null; const focusDir = new THREE.Vector3();
   const focusPose = (key) => { const M = MON[key]; if (!M) return false; const box = new THREE.Box3().setFromObject(M.g), c = box.getCenter(new THREE.Vector3()), hgt = box.max.y - box.min.y;
@@ -1506,7 +1524,7 @@
     ringFlames.forEach((f) => (f.userData.keep = true)); relink(mergeStatic(ringG, byMat)); }
 
   /* --- main loop --- */
-  const perf = { acc: 0, n: 0 }; let pr = .05; renderer.setPixelRatio(pr); const t0 = performance.now(), clock = new THREE.Clock(); let sharp = false;
+  const perf = { acc: 0, n: 0 }; let pr = MAXPR; renderer.setPixelRatio(pr); const t0 = performance.now(), clock = new THREE.Clock(); let sharp = true;
   /* loading screen: everything that loads through three.js (models, textures, the font, draco) is counted;
      once it's all in, shaders are compiled up front so the first seconds don't hitch, then the intro swoop starts */
   const LD = { done: 0, total: 0, ready: false, t0: performance.now(), lastChange: performance.now(), shown: 0 };
@@ -1528,13 +1546,13 @@
 
     const idle = performance.now() - userT > 5000;
     ldTick();
-    if (INTRO.t >= 1 && !window.__introDone) window.__introDone = true;
+    if (LD.ready && !window.__introDone) window.__introDone = true;
     if (INTRO.t < 1) { if (LD.ready) INTRO.t = Math.min(1, INTRO.t + dt / INTRO.dur); const u = Math.max(0, (INTRO.t - .18) / .82), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; drift(el);
       camera.position.lerpVectors(INTRO.p0, dPos, e); camera.position.y += Math.sin(e * Math.PI) * 60; orbit.target.lerpVectors(INTRO.t0, dTar, e); if (!idle || FOCUS) INTRO.t = 1; }
     else if (FX.dive) { camera.position.lerp(orbit.target, 1 - Math.exp(-dt * 3)); }
     else if (FOCUS && focusPose(FOCUS) && idle) { camera.position.lerp(dPos, 1 - Math.exp(-dt * 3.4)); orbit.target.lerp(dTar, 1 - Math.exp(-dt * 4.2)); }
     else if (idle) { focusKey = null; drift(el); camera.position.lerp(dPos, 1 - Math.exp(-dt * 1.8)); orbit.target.lerp(dTar, 1 - Math.exp(-dt * 2.2)); }
-    orbit.update(); camera.up.set(Math.sin(el * .13) * .03, 1, 0);
+    document.body.classList.toggle("focused", !!FOCUS); orbit.update(); camera.up.set(Math.sin(el * .13) * .03, 1, 0);
 
     if ((needPick || (el % 1 < dt)) && lastE) { needPick = false; const o = pick(lastE); hot = o && o.userData.go ? (o.userData.go === "project" ? "projects" : o.userData.go) : null; cv.classList.toggle("hot", !!o);
       if (o) { tipEl.firstElementChild.textContent = tipText(o); tipEl.style.left = lastE.clientX + "px"; tipEl.style.top = lastE.clientY + "px"; tipEl.classList.add("on"); } else tipEl.classList.remove("on"); }
