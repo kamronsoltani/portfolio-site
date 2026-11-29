@@ -1,6 +1,7 @@
 """
 Build the live site from the 3D draft:
-  drafts/y2k/world.html  ->  index.html (site root)
+  drafts/y2k/world.html  ->  world.html (site root)
+  drafts/y2k/chooser.html ->  index.html (menu: classic site or 3D world)
   data files             ->  world/
   service worker         ->  sw.js (site root, so it can cache photos for the whole site)
 The classic homepage is preserved as classic.html the first time this runs.
@@ -30,13 +31,15 @@ rep('<script src="film-data.js"></script>', '<script src="world/film-data.js?v=1
 rep('<script src="content.js?v=7"></script>', '<script src="world/content.js?v=8"></script>')
 rep('<script src="projects-full.js?v=1"></script>', '<script src="world/projects-full.js?v=1"></script>\n<script src="world/yt-snapshot.js?v=1"></script>')
 rep('href="../../favicon.svg"', 'href="favicon.svg"')
-s = s.replace('href="../../index.html"', 'href="classic.html"').replace('href="../../design-engineering.html"', 'href="design-engineering.html"').replace('href="../../photography.html"', 'href="photography.html"')
+s = s.replace('href="../../index.html"', 'href="classic.html"').replace('href="../../design-engineering.html"', 'href="design-engineering.html"').replace('href="../../photography.html"', 'href="photography.html"').replace('href="../../classic.html"', 'href="classic.html"')
 # no relay on static hosting: Kings schedule straight from ESPN (it allows cross-origin requests)
 rep('fetch("/api/espn/sac/schedule")', 'fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/sac/schedule")')
 # drop the profiling hooks
 s = re.sub(r"window\.__ksScene = \(\) => scene; ", "", s)
 s = re.sub(r"window\.__ksInfo = \(\) => \(\{[^;]*\}\);", "", s)
-(ROOT / "index.html").write_text(s)
+(ROOT / "world.html").write_text(s)
+# the homepage is a menu: the classic portfolio or the 3D world
+shutil.copy(SRC / "chooser.html", ROOT / "index.html")
 
 out = ROOT / "world"
 out.mkdir(exist_ok=True)
@@ -48,4 +51,4 @@ if snap.exists():
     (out / "yt-snapshot.js").write_text("/* last-known live stream ids per channel (used when the live-id relay isn't available) */\nwindow.KS_YT = " + snap.read_text().strip() + ";\n")
 elif not (out / "yt-snapshot.js").exists():
     (out / "yt-snapshot.js").write_text("window.KS_YT = {};\n")
-print("built index.html + world/ + sw.js")
+print("built index.html (menu) + world.html + world/ + sw.js")

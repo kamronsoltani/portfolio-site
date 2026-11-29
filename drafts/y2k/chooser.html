@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Kamron Soltani · Portfolio</title>
+<meta name="description" content="Kamron Soltani: mechanical engineer (UC Berkeley M.S.) working on mechatronics, product design and physical systems. Projects, resume, and 35mm film photography." />
+<meta property="og:title" content="Kamron Soltani · Portfolio" />
+<meta property="og:description" content="Projects, resume and film photography: as a clean portfolio, or as a chrome 3D world you can fly around." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#07060d" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
+<script>
+  // old links like kamronsoltani.com/#projects pointed at the classic homepage: send them straight there
+  if (location.hash && location.hash.length > 1) location.replace("classic.html" + location.hash);
+</script>
+<style>
+  :root { --gold: linear-gradient(180deg, #fff6c8 0%, #ffd34e 38%, #e09a1e 62%, #ffe48a 100%); --rim: linear-gradient(135deg, #fff 0%, #9aa4b0 22%, #f4f7fa 45%, #6f7a88 70%, #e6ebf0 100%);
+    --irid: linear-gradient(115deg, #ff9ad5, #9dffd8 30%, #8fd8ff 55%, #c3a6ff 80%, #ff9ad5); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { min-height: 100vh; min-height: 100dvh; color: #e9e6f2; font: 15px/1.5 "Chakra Petch", Verdana, Tahoma, sans-serif; overflow-x: hidden;
+    background: radial-gradient(120% 70% at 50% 0%, #3a0a22 0%, #16061a 45%, #07060d 75%) fixed, #07060d; display: flex; flex-direction: column; align-items: center; }
+  /* stars + a checkered floor running off to the horizon */
+  .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 8%, #fff, transparent), radial-gradient(1.2px 1.2px at 44% 22%, #ffe9b0, transparent), radial-gradient(1px 1px at 61% 12%, #fff, transparent), radial-gradient(1.6px 1.6px at 77% 25%, #fff, transparent), radial-gradient(1px 1px at 90% 9%, #cfe6ff, transparent), radial-gradient(1px 1px at 6% 40%, #fff, transparent), radial-gradient(1.3px 1.3px at 95% 42%, #fff, transparent), radial-gradient(1px 1px at 52% 36%, #fff, transparent), radial-gradient(1px 1px at 35% 44%, #ffd6f0, transparent);
+    animation: tw 6s ease-in-out infinite alternate; }
+  @keyframes tw { to { opacity: .55; } }
+  .floor { position: fixed; left: -50%; right: -50%; bottom: 0; height: 46vh; z-index: 0; pointer-events: none; transform: perspective(420px) rotateX(62deg); transform-origin: 50% 100%;
+    background: repeating-conic-gradient(#3b2c3a 0 25%, #0b080c 0 50%) 0 0 / 90px 90px; -webkit-mask: linear-gradient(to top, #000 10%, transparent 92%); mask: linear-gradient(to top, #000 10%, transparent 92%); opacity: .8; animation: roll 9s linear infinite; }
+  @keyframes roll { to { background-position: 0 90px; } }
+  main { position: relative; z-index: 1; width: min(1060px, 100%); padding: clamp(28px, 6vh, 64px) 18px 40px; display: flex; flex-direction: column; align-items: center; }
+  /* name: gold 3D letters on a black-pearl slab with a chrome rim (same as the 3D site) */
+  .badge { padding: 3px; border-radius: 22px; background: var(--rim); box-shadow: 0 5px 0 #2a2e34, 0 24px 50px rgba(0,0,0,.6), 0 0 60px rgba(255,190,80,.15); animation: sway 7s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-1.2deg) translateY(0); } 50% { transform: rotate(1.2deg) translateY(-4px); } }
+  .badge .in { border-radius: 19px; padding: 14px 30px 12px; text-align: center; background: radial-gradient(120% 90% at 30% 0%, rgba(160,120,255,.22), transparent 55%), radial-gradient(90% 80% at 90% 100%, rgba(80,220,200,.14), transparent 60%), linear-gradient(180deg, #23202c, #0b0a10); }
+  h1 { margin: 0; font: 700 clamp(30px, 6.4vw, 56px)/1.05 "Chakra Petch", Verdana, sans-serif; letter-spacing: .02em; text-transform: uppercase; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 0 #a8650e) drop-shadow(0 2px 0 #8a5008) drop-shadow(0 3px 0 #6a3c06) drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+  .sub { margin-top: 4px; font: 600 11px Verdana, Tahoma, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #ffd76a; }
+  .ask { margin: clamp(22px, 4vh, 38px) 0 clamp(16px, 3vh, 26px); font: bold 13px Verdana, Tahoma, sans-serif; letter-spacing: .04em; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.35), 0 1px 2px #000; text-align: center; }
+  .ask span { color: #9b97ad; font-weight: normal; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 3vw, 30px); width: 100%; }
+  .card { display: flex; flex-direction: column; text-decoration: none; color: inherit; border-radius: 16px; outline: none; transition: transform .18s ease, box-shadow .18s ease; will-change: transform; }
+  .card .shot { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+  .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+  .card:hover .shot img, .card:focus-visible .shot img { transform: scale(1.04); }
+  .card .txt { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card h2 { margin: 0; font: 700 21px/1.15 "Chakra Petch", Verdana, sans-serif; }
+  .card p { margin: 0; font-size: 14px; flex: 1; }
+  .card .go { align-self: flex-start; margin-top: 6px; font: bold 12px Verdana, Tahoma, sans-serif; padding: 9px 16px; border-radius: 999px; }
+  .card .k { font: bold 10px Verdana, sans-serif; opacity: .6; margin-left: 8px; }
+  /* the normal one: the classic site's warm beige + terracotta, offset shadow */
+  .classic { background: #f6ebdc; color: #22170f; border: 2px solid #7f583e; box-shadow: 6px 6px 0 #7a543a; overflow: hidden; }
+  .classic .shot { border-bottom: 2px solid #7f583e; }
+  .classic h2 { color: #22170f; } .classic h2 b { color: #b85c28; }
+  .classic p { color: #5c4638; }
+  .classic .go { color: #fff; background: #b85c28; border: 2px solid #7f583e; box-shadow: 3px 3px 0 #7a543a; }
+  .classic:hover, .classic:focus-visible { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 #7a543a; }
+  /* the cool one: black pearl with a chrome rim and an iridescent edge */
+  .cool { padding: 3px; background: var(--rim); box-shadow: 0 5px 0 #2a2e34, 0 30px 60px rgba(0,0,0,.6); }
+  .cool .wrap { border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; flex: 1; background: radial-gradient(120% 60% at 100% 0%, rgba(150,110,230,.22), transparent 60%), linear-gradient(180deg, #1c1828, #0a0910); }
+  .cool .shot { border-bottom: 2px solid transparent; border-image: var(--irid) 1; }
+  .cool h2 { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 #8a5008) drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+  .cool p { color: #cfcbe0; text-shadow: 0 0 8px rgba(255,255,255,.12); }
+  .cool .go { color: #fff; text-shadow: 0 1px 2px #000; border: 1px solid rgba(255,255,255,.55); background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.06) 50%, rgba(0,0,0,.2) 51%, rgba(255,255,255,.1)), linear-gradient(115deg, rgba(255,154,213,.45), rgba(143,216,255,.4) 50%, rgba(195,166,255,.45)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 3px 10px rgba(0,0,0,.45); }
+  .cool:hover, .cool:focus-visible { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 5px 0 #2a2e34, 0 30px 60px rgba(0,0,0,.6), 0 0 34px rgba(255,200,90,.35); }
+  .tag { position: absolute; left: 10px; bottom: 10px; font: bold 10px Verdana, sans-serif; letter-spacing: .08em; padding: 4px 9px; border-radius: 4px; }
+  .classic .tag { background: #f9efdf; color: #b85c28; border: 1.5px solid #7f583e; }
+  .cool .tag { color: #fff; background: #ff2d55; box-shadow: 0 0 12px rgba(255,45,85,.6); }
+  .card:focus-visible { outline: 3px solid #ffd76a; outline-offset: 4px; }
+  .note { margin-top: clamp(18px, 3vh, 28px); font: 11px Verdana, Tahoma, sans-serif; color: #8d89a0; text-align: center; }
+  @media (max-width: 720px) {
+    .cards { grid-template-columns: 1fr; }
+    .card .shot { aspect-ratio: 2 / 1; }
+    .card .txt { padding: 12px 14px 14px; gap: 6px; }
+    .card h2 { font-size: 19px; } .card p { font-size: 13px; }
+    .card .go { margin-top: 2px; }
+    .badge .in { padding: 12px 18px 10px; }
+    .sub { letter-spacing: .12em; font-size: 10px; }
+    main { padding-top: 22px; }
+    .ask { margin: 18px 0 14px; }
+  }
+  @media (hover: none) { .ask span, .card .k { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .badge, .floor, .sky { animation: none; } .card, .card .shot img { transition: none; } }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="floor" aria-hidden="true"></div>
+<main>
+  <div class="badge"><div class="in"><h1>Kamron Soltani</h1><div class="sub">Mechanical Engineer · UC Berkeley</div></div></div>
+  <p class="ask">Two ways to see my work. Pick one. <span>(press 1 or 2)</span></p>
+  <div class="cards">
+    <a class="card classic" href="classic.html" data-k="1">
+      <div class="shot"><img src="assets/chooser/classic.jpg" alt="Preview of the classic portfolio" width="800" height="600" /><span class="tag">CLASSIC</span></div>
+      <div class="txt">
+        <h2>The <b>normal</b> one</h2>
+        <p>Clean, quick, easy to read. Projects, film photography, resume and contact, all on one page.</p>
+        <span class="go">Open the portfolio →<span class="k">1</span></span>
+      </div>
+    </a>
+    <a class="card cool" href="world.html" data-k="2">
+      <div class="wrap">
+        <div class="shot"><img src="assets/chooser/world.jpg" alt="Preview of the 3D chrome world" width="800" height="600" /><span class="tag">● 3D</span></div>
+        <div class="txt">
+          <h2>The cool one</h2>
+          <p>A Y2K chrome world you fly around in 3D: live TVs, volcanoes, parachuting aliens. Sound on. Best on a laptop.</p>
+          <span class="go">Enter the world →<span class="k">2</span></span>
+        </div>
+      </div>
+    </a>
+  </div>
+  <p class="note">Same projects and photos in both.</p>
+</main>
+<script>
+  // warm up whichever one you're leaning toward
+  const warmed = new Set();
+  const warm = (href) => { if (warmed.has(href)) return; warmed.add(href); const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l); };
+  document.querySelectorAll(".card").forEach((c) => { ["pointerenter", "focus", "touchstart"].forEach((ev) => c.addEventListener(ev, () => warm(c.getAttribute("href")), { passive: true })); });
+  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; const c = document.querySelector(`.card[data-k="${e.key}"]`); if (c) location.href = c.getAttribute("href"); });
+  // the classic page is light: prefetch it once the menu is idle
+  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => warm("classic.html"));
+</script>
+</body>
+</html>

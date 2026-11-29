@@ -329,7 +329,7 @@
   :root { --cur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.45' stop-color='%23aeb8c4'/%3E%3Cstop offset='.55' stop-color='%23eef2f6'/%3E%3Cstop offset='1' stop-color='%238a96a4'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3b0'/%3E%3Cstop offset='.5' stop-color='%23ffc93c'/%3E%3Cstop offset='1' stop-color='%23c8862a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 2 L3 22 L8.4 17.2 L11.8 25 L15.4 23.4 L12 15.8 L19.4 15.8 Z' fill='url(%23c)' stroke='%230b0a12' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M23 2 L24.2 5.8 L28 7 L24.2 8.2 L23 12 L21.8 8.2 L18 7 L21.8 5.8 Z' fill='url(%23g)' stroke='%233a2606' stroke-width='.8'/%3E%3C/svg%3E") 3 2, default; --cur-hot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6c2'/%3E%3Cstop offset='.5' stop-color='%23ffc93c'/%3E%3Cstop offset='1' stop-color='%23d0791e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='17' cy='17' r='14' fill='none' stroke='%23ff7a5c' stroke-width='1.6' stroke-dasharray='4 3' opacity='.95'/%3E%3Cpath d='M17 4 L19.4 14.6 L30 17 L19.4 19.4 L17 30 L14.6 19.4 L4 17 L14.6 14.6 Z' fill='url(%23g)' stroke='%232a1a04' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='17' cy='17' r='2.2' fill='%23ff5a3c' stroke='%23fff' stroke-width='.8'/%3E%3C/svg%3E") 17 17, pointer; }
   @media (pointer: fine) {
     html, body, #world, #view, #win { cursor: var(--cur); }
-    #world.hot, a, button, [role=button], .tile, .pj-tile, .st-fig, .pd-hero img, .stage img, #lb img, .chip, button.chip, #snd, #tvbar button, .lbnav, img.t3d { cursor: var(--cur-hot) !important; }
+    #world.hot, a, button, [role=button], .tile, .pj-tile, .st-fig, .pd-hero img, .stage img, #lb img, .chip, button.chip, #snd, #tvbar button, #swap, .lbnav, img.t3d { cursor: var(--cur-hot) !important; }
     #world:active:not(.hot) { cursor: grabbing; }
     .st-fig.vid, .pj-tile.vid { cursor: var(--cur) !important; }
   }
@@ -351,6 +351,7 @@
   #tvbar { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); z-index: 30; display: flex; gap: 8px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   #tvbar.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   #snd { position: fixed; right: 16px; bottom: 16px; z-index: 30; padding: 7px 12px; font-size: 10px; }
+  #swap { position: fixed; right: 112px; bottom: 16px; z-index: 30; padding: 7px 12px; font-size: 10px; text-decoration: none; }
   #tvmodal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(4,3,10,.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   #tvmodal.on { display: flex; }
   #tvmodal .box { width: min(94vw, 900px); padding: 3px; border-radius: 16px; background: var(--rim); box-shadow: 0 30px 60px rgba(0,0,0,.6); }
@@ -369,6 +370,7 @@
     .pj-nav { flex-wrap: wrap !important; gap: 8px; }
     #win .bar .x { padding: 10px 14px !important; }
     #snd { right: 10px; bottom: 10px; }
+    #swap { right: 104px; bottom: 10px; }
     #tvbar { bottom: 54px; }
     .lbnav { width: 44px; height: 44px; }
   }
@@ -383,6 +385,7 @@
 <div id="tip" aria-hidden="true"><span></span></div>
 <div id="tvbar" role="toolbar" aria-label="TV controls"><button class="glassbtn" data-a="snd">🔇 unmute</button><button class="glassbtn" data-a="watch">▶ watch</button><button class="glassbtn" data-a="next">⟳ next channel</button></div>
 <button id="snd" class="glassbtn" aria-pressed="true" title="ambient sound">♪ sound on</button>
+<a id="swap" class="glassbtn" href="../../classic.html">⇄ normal site</a>
 <div id="tvmodal" role="dialog" aria-label="Live TV"><div class="box"><div class="scr"><iframe title="live TV" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div class="row"><span class="nm"></span><button class="glassbtn" data-a="next">⟳ next channel</button><button class="glassbtn" data-a="close">close ✕</button><div class="tip2">starts muted. tap the speaker in the player to hear it.</div></div></div></div>
 <div id="toast" role="status"><span></span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nagel" color-interpolation-filters="sRGB">
