@@ -7,13 +7,12 @@
   <title>Kamron Soltani | Portfolio</title>
   <meta name="description" content="Kamron Soltani, mechanical engineering graduate student at UC Berkeley. Mechatronics, controls, wearables, and human centered design." />
   <meta property="og:title" content="Kamron Soltani | Portfolio" />
-  <meta property="og:description" content="Projects, resume and film photography: as a clean portfolio, or as a 3D world you can fly around." />
+  <meta property="og:description" content="Projects, resume and film photography inside a 3D world you can fly around." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#000000" />
-  <script>
-    // old links like kamronsoltani.com/#projects pointed at the classic homepage: send them straight there
-    if (location.hash && location.hash.length > 1) location.replace("classic.html" + location.hash);
-  </script>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap" />
@@ -27,70 +26,59 @@
       color: var(--fg); font-family: VT323, "Courier New", monospace; font-size: clamp(19px, 2.6vw, 26px); line-height: 1.15;
       -webkit-tap-highlight-color: transparent; cursor: default; user-select: none;
     }
-    .screen { width: min(78ch, 100%); }
+    .screen, .boot { width: min(78ch, 100%); }
     .head { text-align: center; margin: 0 0 1.2em; }
     .box { border: 3px double var(--fg); padding: .35em 0; min-height: 7.5em; }
-    .box a { display: block; padding: 0 1ch; color: var(--fg); text-decoration: none; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
-    .box a.sel { background: var(--fg); color: var(--bg); }
+    .box a { display: block; padding: .15em 1ch; color: var(--bg); background: var(--fg); text-decoration: none; white-space: pre; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
     .box a:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
     .help { margin: 1em 1ch 0; }
     .help p { margin: 0 0 .25em; }
-    .count { margin-top: 1em; }
+    .pre { margin-top: 1em; }
     .blink { animation: blink 1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
-    .boot { display: none; width: min(78ch, 100%); color: var(--fg); }
+    .boot { display: none; }
     body.booting .screen { display: none; } body.booting .boot { display: block; }
-    .boot p { margin: 0; }
+    .boot p { margin: 0; white-space: pre-wrap; }
     .touch-only { display: none; }
-    @media (hover: none) { .touch-only { display: block; } .keys-only { display: none; } .box a { padding: .3em 1ch; } }
+    @media (hover: none) { .touch-only { display: block; } .keys-only { display: none; } .box a { padding: .35em 1ch; } }
     @media (max-width: 600px) { .head .mem { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
   </style>
 </head>
 <body>
-  <main class="screen" aria-label="Choose a version of the portfolio">
+  <main class="screen" aria-label="Kamron Soltani's portfolio">
     <p class="head">KSBOOT version 1.0<span class="mem"> &nbsp;(640K lower / 65536K upper memory)</span></p>
     <nav class="box" aria-label="Boot menu">
-      <a href="classic.html" class="sel" data-k="1">Professional  (classic portfolio)</a>
-      <a href="world.html" data-k="2">Personal      (3D world)</a>
+      <a href="world.html" id="go">Kamron Soltani  (portfolio)</a>
     </nav>
     <div class="help">
-      <p class="keys-only">Use the up and down arrow keys to select which entry is highlighted.</p>
-      <p class="keys-only">Press enter to boot the selected OS, or click it.</p>
-      <p class="touch-only">Tap an entry to boot it.</p>
-      <p class="count" id="count" role="timer">The highlighted entry will be booted automatically in <b id="sec">15</b> seconds.</p>
+      <p class="keys-only">Press enter or click to boot.</p>
+      <p class="touch-only">Tap to boot.</p>
+      <p class="pre" id="pre" aria-live="off">Preloading world ............ <span id="pct">0%</span></p>
     </div>
   </main>
   <div class="boot" aria-live="polite"></div>
   <script>
-    const items = [...document.querySelectorAll(".box a")], countEl = document.getElementById("count"), secEl = document.getElementById("sec"), bootEl = document.querySelector(".boot");
-    let sel = 0, left = 15, timer = null, busy = false;
-    const paint = () => items.forEach((a, i) => a.classList.toggle("sel", i === sel));
-    const stop = () => { if (timer) clearInterval(timer); timer = null; countEl.innerHTML = '&nbsp;'; };
-    // like the real thing: print a few lines, then go
-    const boot = (i) => { if (busy) return; busy = true; stop(); sel = i; paint();
-      const a = items[i], name = a.textContent.split(" ")[0];
-      const lines = [`  Booting '${name}'`, "", `kernel /boot/${name.toLowerCase()} ro quiet`, "   [Linux-bzImage, setup=0x1400, size=0x1f6b80]", "", "Uncompressing... OK, booting the kernel.<span class='blink'>_</span>"];
-      document.body.classList.add("booting"); let k = 0;
-      const step = () => { if (k < lines.length) { const p = document.createElement("p"); p.innerHTML = lines[k++] || "&nbsp;"; bootEl.appendChild(p); setTimeout(step, 70); } else setTimeout(() => (location.href = a.getAttribute("href")), 220); };
-      step(); };
-    // no surprise auto-boot for people who asked for less motion
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) stop();
-    else timer = setInterval(() => { left--; secEl.textContent = left; if (left <= 0) boot(sel); }, 1000);
-    addEventListener("keydown", (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || busy) return;
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); stop(); sel = (sel + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; paint(); }
-      else if (e.key === "Enter") { e.preventDefault(); boot(sel); }
-      else if (e.key === "1" || e.key === "2") boot(+e.key - 1);
-      else stop();
-    });
-    items.forEach((a, i) => {
-      a.addEventListener("pointerenter", () => { if (busy) return; sel = i; paint(); });
-      a.addEventListener("click", (e) => { e.preventDefault(); boot(i); });
-    });
-    ["pointermove", "touchstart", "wheel", "focusin"].forEach((ev) => addEventListener(ev, stop, { passive: true, once: true }));
-    items.forEach((a, i) => a.addEventListener("focus", () => { if (busy) return; sel = i; paint(); }));
-    // warm up both destinations while you read
-    (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => ["classic.html", "world.html"].forEach((h) => { const l = document.createElement("link"); l.rel = "prefetch"; l.href = h; document.head.appendChild(l); }));
+    // everything the 3D world needs, fetched while you read this screen (filled in by the build)
+    const PRELOAD = /*PRELOAD*/["world.html"]/*END*/;
+    const go = document.getElementById("go"), pct = document.getElementById("pct"), bootEl = document.querySelector(".boot");
+    let done = 0;
+    const tick = () => { pct.textContent = done >= PRELOAD.length ? "OK" : Math.round(done / PRELOAD.length * 100) + "%"; };
+    const ready = Promise.all(PRELOAD.map((u) => fetch(u, { mode: "cors", credentials: "omit" }).catch(() => fetch(u, { mode: "no-cors" })).catch(() => {}).then(() => { done++; tick(); })));
+    let busy = false;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const boot = async () => { if (busy) return; busy = true; document.body.classList.add("booting");
+      const say = (t) => { const p = document.createElement("p"); p.innerHTML = t || "&nbsp;"; bootEl.appendChild(p); };
+      say("  Booting 'Kamron Soltani'"); say(""); await sleep(90);
+      say("kernel /boot/world ro quiet"); await sleep(90);
+      say("   [three.js r128, chrome shaders, 14 modules]"); await sleep(90); say("");
+      const wait = done < PRELOAD.length; if (wait) say("Loading world ...");
+      await Promise.race([ready, sleep(4000)]);
+      if (wait) bootEl.lastChild.textContent = "Loading world ... OK";
+      say("Uncompressing... OK, booting the kernel.<span class='blink'>_</span>"); await sleep(220);
+      location.href = go.getAttribute("href"); };
+    go.addEventListener("click", (e) => { e.preventDefault(); boot(); });
+    addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); boot(); } });
     addEventListener("pageshow", (e) => { if (e.persisted) { busy = false; document.body.classList.remove("booting"); bootEl.innerHTML = ""; } });
   </script>
 </body>

@@ -1,10 +1,9 @@
 """
 Build the live site from the 3D draft:
   drafts/y2k/world.html  ->  world.html (site root)
-  drafts/y2k/chooser.html ->  index.html (menu: classic site or 3D world)
+  drafts/y2k/chooser.html ->  index.html (boot screen, preloads the world)
   data files             ->  world/
   service worker         ->  sw.js (site root, so it can cache photos for the whole site)
-The classic homepage is preserved as classic.html the first time this runs.
 Run:  python3 drafts/y2k/tools/build-live.py
 """
 import json, pathlib, re, shutil, sys
@@ -12,11 +11,6 @@ import json, pathlib, re, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "drafts/y2k"
 
-# keep the classic homepage around (once)
-classic = ROOT / "classic.html"
-if not classic.exists():
-    shutil.copy(ROOT / "index.html", classic)
-    print("saved classic homepage -> classic.html")
 
 s = (SRC / "world.html").read_text()
 
@@ -38,8 +32,12 @@ rep('fetch("/api/espn/sac/schedule")', 'fetch("https://site.api.espn.com/apis/si
 s = re.sub(r"window\.__ksScene = \(\) => scene; ", "", s)
 s = re.sub(r"window\.__ksInfo = \(\) => \(\{[^;]*\}\);", "", s)
 (ROOT / "world.html").write_text(s)
-# the homepage is a menu: the classic portfolio or the 3D world
-shutil.copy(SRC / "chooser.html", ROOT / "index.html")
+# the homepage is the boot screen: tap to enter, and it preloads everything the world needs meanwhile
+pre = ["world.html"] + re.findall(r'<script src="([^"]+)"', s)
+pre += re.findall(r'"(https://cdn\.jsdelivr\.net/npm/three@0\.128\.0/examples/fonts/[^"]+\.json)"', s)[:1]
+boot = (SRC / "chooser.html").read_text()
+boot = re.sub(r"/\*PRELOAD\*/.*?/\*END\*/", lambda m: "/*PRELOAD*/" + json.dumps(pre) + "/*END*/", boot, flags=re.S)
+(ROOT / "index.html").write_text(boot)
 
 out = ROOT / "world"
 out.mkdir(exist_ok=True)
@@ -51,4 +49,4 @@ if snap.exists():
     (out / "yt-snapshot.js").write_text("/* last-known live stream ids per channel (used when the live-id relay isn't available) */\nwindow.KS_YT = " + snap.read_text().strip() + ";\n")
 elif not (out / "yt-snapshot.js").exists():
     (out / "yt-snapshot.js").write_text("window.KS_YT = {};\n")
-print("built index.html (menu) + world.html + world/ + sw.js")
+print("built index.html (boot) + world.html + world/ + sw.js; preloads", len(pre), "files")

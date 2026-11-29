@@ -413,13 +413,13 @@
   @keyframes hintbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
   .hint .drag { display: inline-block; animation: hintdrag 1.6s ease-in-out infinite; }
   @keyframes hintdrag { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
-  #help { position: fixed; right: 232px; bottom: 16px; z-index: 30; width: 32px; height: 32px; padding: 0; font-size: 13px; }
-  @media (max-width: 820px) { #help { right: 12px; top: calc(env(safe-area-inset-top) + 58px); bottom: auto; width: 36px; height: 36px; } }
+  #help { position: fixed; right: 112px; bottom: 16px; z-index: 30; width: 32px; height: 32px; padding: 0; font-size: 13px; }
+  @media (max-width: 820px) { #help { right: auto; left: 12px; top: calc(env(safe-area-inset-top) + 12px); bottom: auto; width: 38px; height: 38px; } }
   /* ===== accessibility ===== */
   :where(a, button, [tabindex]):focus-visible { outline: 3px solid #ffd76a !important; outline-offset: 3px !important; box-shadow: 0 0 0 6px rgba(0,0,0,.65) !important; }
   #world:focus-visible { outline: 3px solid #ffd76a !important; outline-offset: -6px !important; }
   .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  #skip { position: fixed; left: 12px; top: -80px; z-index: 100; padding: 12px 18px; border-radius: 10px; background: #ffd76a; color: #111; font: bold 15px Verdana, Tahoma, sans-serif; text-decoration: none; transition: top .15s; }
+  #skip { position: fixed; left: 12px; top: -80px; border: 0; cursor: pointer; z-index: 100; padding: 12px 18px; border-radius: 10px; background: #ffd76a; color: #111; font: bold 15px Verdana, Tahoma, sans-serif; text-decoration: none; transition: top .15s; }
   #skip:focus { top: 12px; }
   #tvbar:not(.on), body:not(.focused) #home, body:has(#win.on) #home, body:has(#win.on) #snd, body:has(#win.on) #swap, body:has(#win.on) #help { visibility: hidden; }
   @media (min-width: 821px) { body:has(#win.on) #snd, body:has(#win.on) #swap, body:has(#win.on) #help { visibility: visible; } }
@@ -430,7 +430,7 @@
 </style>
 </head>
 <body>
-<a id="skip" href="classic.html">Skip to the text version of this portfolio</a>
+<button id="skip" type="button">Skip the 3D: open the About page</button>
 <div id="tv3d" aria-hidden="true"></div>
 <canvas id="world" aria-label="A chrome 3D world. Drag to look around, click a floating object to open that section." tabindex="0"></canvas>
 <div id="fade" aria-hidden="true"></div>
@@ -438,7 +438,6 @@
 <div id="tip" aria-hidden="true"><span></span></div>
 <div id="tvbar" role="toolbar" aria-label="TV controls"><button class="glassbtn" data-a="snd">🔇 unmute</button><button class="glassbtn" data-a="watch">▶ watch</button><button class="glassbtn" data-a="next">⟳ next channel</button></div>
 <button id="snd" class="glassbtn" aria-pressed="true" title="ambient sound">♪ sound on</button>
-<a id="swap" class="glassbtn" href="classic.html">⇄ normal site</a>
 <button id="home" class="glassbtn" aria-label="Back to the start">⟲ back</button>
 <button id="help" class="glassbtn" aria-label="Show tips for getting around" title="tips">?</button>
 <div class="hint" aria-hidden="true"><span class="pill"><span></span></span></div>
@@ -454,7 +453,7 @@
   <button data-go="about">About</button><button data-go="projects">Projects</button><button data-go="film">Film</button><button class="more" data-go="resume">Resume</button><button class="more" data-go="hobbies">Hobbies</button><button class="more" data-go="contact">Say hi</button>
 </div></nav>
 <section id="win" role="dialog" aria-labelledby="wtitle-sr" tabindex="-1"><h2 id="wtitle-sr" class="sr-only">Section</h2><div class="in"><div class="bar"><div class="badge3d"><span id="wtitle" class="gold3d"></span></div><button class="x" aria-label="Close">CLOSE ✕</button></div><div id="view"></div></div></section>
-<noscript><div style="position:fixed;inset:0;z-index:90;background:#0b0a12;color:#e8ecf4;padding:40px;font:16px/1.6 sans-serif"><h1>Kamron Soltani</h1><p>Mechanical engineer · mechatronics, product design &amp; physical systems. This site needs JavaScript; the classic version is here:</p><p><a style="color:#7ad7ff" href="classic.html">About &amp; resume</a> · <a style="color:#7ad7ff" href="design-engineering.html">Projects</a> · <a style="color:#7ad7ff" href="photography.html">Film photography</a></p></div></noscript>
+<noscript><div style="position:fixed;inset:0;z-index:90;background:#0b0a12;color:#e8ecf4;padding:40px;font:16px/1.6 sans-serif"><h1>Kamron Soltani</h1><p>Mechanical engineer · mechatronics, product design &amp; physical systems. This 3D portfolio needs JavaScript.</p><p><a style="color:#7ad7ff" href="https://www.linkedin.com/in/kamron-soltani">LinkedIn</a></p></div></noscript>
 <div id="lb" role="dialog" aria-label="Photo"><button class="key red x" aria-label="Close">close ✕</button><button class="key lbnav lbprev" aria-label="Previous photo">‹</button><button class="key lbnav lbnext" aria-label="Next photo">›</button><figure><img alt=""><figcaption></figcaption></figure></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1501,9 +1500,14 @@
     dTar.set(HOME.tar.x, HOME.tar.y + Math.max(0, Math.min(1, (1 - camera.aspect) / .55)) * 95, HOME.tar.z); };
   drift(0); camera.position.copy(dPos); orbit.target.copy(dTar);
   document.getElementById("home").addEventListener("click", () => goHome());
+  document.getElementById("skip").addEventListener("click", () => { const b = document.querySelector('#dock [data-go="about"]'); if (b) b.click(); });
   function goHome() { if (typeof setSound === "function") setSound(null); FOCUS = null; userT = -1e9; win.classList.remove("on"); mark(null); view.querySelectorAll("video").forEach((v) => v.pause()); FX.name = 1.2; }
   let focusKey = null; const focusDir = new THREE.Vector3();
-  const focusPose = (key) => { const M = MON[key]; if (!M) return false; const box = new THREE.Box3().setFromObject(M.g), c = box.getCenter(new THREE.Vector3()), hgt = box.max.y - box.min.y;
+  const focusPose = (key) => { const M = MON[key]; if (!M) return false;
+    // TVs: straight on, at screen height, the picture centred and filling the frame
+    if (M.tv) { const tv = M.tv, sc = tv.g.scale.x, vh = Math.tan(camera.fov * Math.PI / 360), hh = vh * camera.aspect, W = (TVW + 16) * sc, H = (TVH + 9) * sc;
+      const dist = Math.max(W / 2 / (hh * .82), H / 2 / (vh * .5)); focusDir.set(Math.sin(tv.baseRy), 0, Math.cos(tv.baseRy)); focusKey = key;
+      dTar.set(tv.g.position.x, tv.base, tv.g.position.z); dPos.copy(dTar).addScaledVector(focusDir, dist); return true; } const box = new THREE.Box3().setFromObject(M.g), c = box.getCenter(new THREE.Vector3()), hgt = box.max.y - box.min.y;
     if (focusKey !== key) { focusKey = key; focusDir.set(0, 0, HOME.cam.z).sub(c); focusDir.y = 0; focusDir.normalize(); if (!isFinite(focusDir.x)) focusDir.set(0, 0, 1); }
     const right = new THREE.Vector3().crossVectors(focusDir, new THREE.Vector3(0, 1, 0)).multiplyScalar(-1);
     const sz = box.getSize(new THREE.Vector3()), dist = Math.max(50, Math.max(hgt * 1.45, sz.x * 1.05, sz.z * 1.05)) * (innerWidth / innerHeight < 1.5 ? 1.25 : 1) * Math.max(1, 1.05 / (innerWidth / innerHeight));
