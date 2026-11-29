@@ -364,6 +364,18 @@
   #home { position: fixed; left: 16px; top: 16px; z-index: 31; padding: 9px 16px; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(-8px); transition: opacity .2s, transform .2s; }
   body.focused #home { opacity: 1; pointer-events: auto; transform: none; }
   body:has(#win.on) #home { opacity: 0; pointer-events: none; }
+  /* section buttons: About / Projects / Film, bottom centre on every screen */
+  #dock { position: fixed !important; left: 50% !important; right: auto !important; bottom: calc(env(safe-area-inset-bottom) + 16px) !important; top: auto !important; width: auto !important; height: auto !important; overflow: visible !important; clip-path: none !important; transform: translateX(-50%) !important; padding: 0 !important; background: none !important; filter: none !important; z-index: 30; }
+  #dock .in { display: grid !important; grid-template-columns: repeat(3, 150px); gap: 8px !important; padding: 0 !important; background: none !important; clip-path: none !important; }
+  #dock .nm, #dock .wx, #dock .eggs { display: none !important; }
+  #dock .in button { min-height: 48px; padding: 0 6px !important; font: bold 13px Verdana, Tahoma, Geneva, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; text-shadow: 0 1px 2px #000 !important; border: 1px solid rgba(255,255,255,.55) !important; border-radius: 14px !important; animation: none !important; transform: none !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.07) 50%, rgba(0,0,0,.25) 51%, rgba(255,255,255,.1)), linear-gradient(115deg, rgba(120,100,160,.55), rgba(60,60,100,.55) 50%, rgba(140,100,170,.55)) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(0,0,0,.5) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  @media (hover: hover) { #dock .in button:hover { color: #ffd76a !important; border-color: rgba(255,215,106,.9) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 18px rgba(255,200,90,.35) !important; } }
+  #dock .in button:active, #dock .in button.on { color: #ffd76a !important; border-color: rgba(255,215,106,.9) !important; }
+  body:has(#tvmodal.on) #dock { display: none !important; }
+  #tvbar { bottom: 86px; }
+  #win { bottom: 84px !important; }
   /* ===== phones: the page windows go full-screen, single column ===== */
   @media (max-width: 820px) {
     #win { left: 8px !important; right: 8px !important; top: calc(env(safe-area-inset-top) + 8px) !important; bottom: calc(env(safe-area-inset-bottom) + 8px) !important; width: auto !important; }
@@ -378,14 +390,9 @@
     #swap { right: auto; left: 12px; top: calc(env(safe-area-inset-top) + 12px); bottom: auto; padding: 9px 13px; font-size: 11px; }
     #home { left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translate(-50%, -8px); }
     body.focused #home { transform: translate(-50%, 0); }
-    #dock { position: fixed !important; left: 12px !important; right: 12px !important; bottom: calc(env(safe-area-inset-bottom) + 12px) !important; top: auto !important; width: auto !important; height: auto !important; overflow: visible !important; clip-path: none !important; transform: none !important; padding: 0 !important; background: none !important; filter: none !important; z-index: 30; }
-    #dock .in { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 8px !important; padding: 0 !important; background: none !important; clip-path: none !important; }
-    #dock .nm, #dock .wx, #dock .eggs { display: none !important; }
-    #dock .in button { min-height: 48px; padding: 0 6px !important; font: bold 13px Verdana, Tahoma, Geneva, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; text-shadow: 0 1px 2px #000 !important; border: 1px solid rgba(255,255,255,.55) !important; border-radius: 14px !important; animation: none !important; transform: none !important;
-      background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.07) 50%, rgba(0,0,0,.25) 51%, rgba(255,255,255,.1)), linear-gradient(115deg, rgba(120,100,160,.55), rgba(60,60,100,.55) 50%, rgba(140,100,170,.55)) !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(0,0,0,.5) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-    #dock .in button:active, #dock .in button.on { color: #ffd76a !important; border-color: rgba(255,215,106,.9) !important; }
-    body:has(#win.on) #dock, body:has(#tvmodal.on) #dock { display: none !important; }
+    #dock { left: 12px !important; right: 12px !important; transform: none !important; bottom: calc(env(safe-area-inset-bottom) + 12px) !important; }
+    #dock .in { grid-template-columns: repeat(3, 1fr); }
+    body:has(#win.on) #dock { display: none !important; }
     #tvbar { bottom: calc(env(safe-area-inset-bottom) + 76px); flex-wrap: wrap; justify-content: center; width: calc(100% - 24px); }
     .lbnav { width: 44px; height: 44px; }
   }
@@ -1427,7 +1434,7 @@
   /* =========================================================
      CAMERA: floaty drift; drag to orbit; opening a section flies to its monument
      ========================================================= */
-  const orbit = new THREE.OrbitControls(camera, cv); orbit.enableDamping = true; orbit.dampingFactor = .07; orbit.maxPolarAngle = Math.PI * .49; orbit.minDistance = 25; orbit.maxDistance = 900; orbit.enablePan = false; orbit.rotateSpeed = .6; orbit.zoomSpeed = .8;
+  const orbit = new THREE.OrbitControls(camera, cv); orbit.enableDamping = true; orbit.dampingFactor = .07; orbit.maxPolarAngle = Math.PI * .49; orbit.minDistance = 25; orbit.maxDistance = 2400; orbit.enablePan = false; orbit.rotateSpeed = .6; orbit.zoomSpeed = .8;
   let userT = -1e9, el = 0, mx = 0, my = 0;
   let ptrDown = false, dragging = false, pdx = 0, pdy = 0;
   cv.addEventListener("pointerdown", (e) => { ptrDown = true; dragging = false; pdx = e.clientX; pdy = e.clientY; });
@@ -1438,17 +1445,18 @@
   const homeK = () => { const hh = Math.atan(Math.tan(21 * Math.PI / 180) * camera.aspect); return Math.max(1, Math.tan(34.5 * Math.PI / 180) / Math.tan(hh)); };
   // no intro swoop: the camera starts at the home view
   const INTRO = { t: 1, dur: 3.4, p0: new THREE.Vector3(), t0: new THREE.Vector3() };
-  const drift = (t) => { const k = homeK(); dPos.set(Math.sin(t * .11) * 12 + mx * 14, HOME.cam.y + Math.sin(t * .09) * 4 - my * 6, HOME.tar.z + (HOME.cam.z - HOME.tar.z) * k + Math.sin(t * .07) * 6);
-    dTar.set(HOME.tar.x + Math.sin(t * .08) * 5, HOME.tar.y + Math.sin(t * .06) * 2 + Math.max(0, Math.min(1, (1 - camera.aspect) / .55)) * 95, HOME.tar.z); };
+  const drift = (t) => { const k = homeK(); dPos.set(MOBILE ? 0 : mx * 10, HOME.cam.y - (MOBILE ? 0 : my * 4), HOME.tar.z + (HOME.cam.z - HOME.tar.z) * k);
+    dTar.set(HOME.tar.x, HOME.tar.y + Math.max(0, Math.min(1, (1 - camera.aspect) / .55)) * 95, HOME.tar.z); };
   drift(0); camera.position.copy(dPos); orbit.target.copy(dTar);
   document.getElementById("home").addEventListener("click", () => goHome());
   function goHome() { if (typeof setSound === "function") setSound(null); FOCUS = null; userT = -1e9; win.classList.remove("on"); mark(null); view.querySelectorAll("video").forEach((v) => v.pause()); FX.name = 1.2; }
   let focusKey = null; const focusDir = new THREE.Vector3();
   const focusPose = (key) => { const M = MON[key]; if (!M) return false; const box = new THREE.Box3().setFromObject(M.g), c = box.getCenter(new THREE.Vector3()), hgt = box.max.y - box.min.y;
-    if (focusKey !== key) { focusKey = key; focusDir.copy(camera.position).sub(c); focusDir.y = 0; focusDir.normalize(); if (!isFinite(focusDir.x)) focusDir.set(0, 0, 1); }
+    if (focusKey !== key) { focusKey = key; focusDir.set(0, 0, HOME.cam.z).sub(c); focusDir.y = 0; focusDir.normalize(); if (!isFinite(focusDir.x)) focusDir.set(0, 0, 1); }
     const right = new THREE.Vector3().crossVectors(focusDir, new THREE.Vector3(0, 1, 0)).multiplyScalar(-1);
     const sz = box.getSize(new THREE.Vector3()), dist = Math.max(50, Math.max(hgt * 1.45, sz.x * 1.05, sz.z * 1.05)) * (innerWidth / innerHeight < 1.5 ? 1.25 : 1) * Math.max(1, 1.05 / (innerWidth / innerHeight));
-    dPos.copy(c).addScaledVector(focusDir, dist); dPos.y = c.y + hgt * .25 + 8; dTar.copy(c).addScaledVector(right, win.classList.contains("on") || zT ? dist * .36 : 0); return true; };
+    const side = !MOBILE && innerWidth > 820 && (win.classList.contains("on") || zT); const d2 = dist * (side ? 1.75 : 1);
+    dPos.copy(c).addScaledVector(focusDir, d2); dPos.y = c.y + hgt * .25 + 8; dTar.copy(c).addScaledVector(right, side ? d2 * .3 : 0); return true; };
 
   /* --- hover + click --- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let hot = null, downX = 0, downY = 0, needPick = false, lastE = null;
@@ -1524,7 +1532,7 @@
     ringFlames.forEach((f) => (f.userData.keep = true)); relink(mergeStatic(ringG, byMat)); }
 
   /* --- main loop --- */
-  const perf = { acc: 0, n: 0 }; let pr = MAXPR; renderer.setPixelRatio(pr); const t0 = performance.now(), clock = new THREE.Clock(); let sharp = true;
+  const perf = { acc: 0, n: 0 }; let pr = MAXPR; renderer.setPixelRatio(pr); const t0 = performance.now(), clock = new THREE.Clock(); let sharp = true, envWarm = 0;
   /* loading screen: everything that loads through three.js (models, textures, the font, draco) is counted;
      once it's all in, shaders are compiled up front so the first seconds don't hitch, then the intro swoop starts */
   const LD = { done: 0, total: 0, ready: false, t0: performance.now(), lastChange: performance.now(), shown: 0 };
@@ -1546,13 +1554,15 @@
 
     const idle = performance.now() - userT > 5000;
     ldTick();
+    // chrome needs its reflections rendered once, or it shows up black until loading settles
+    if (envWarm < 2 && el > (envWarm ? .9 : .05)) { envWarm++; try { renderer.compile(scene, camera); } catch (_) {} updateEnv(); }
     if (LD.ready && !window.__introDone) window.__introDone = true;
     if (INTRO.t < 1) { if (LD.ready) INTRO.t = Math.min(1, INTRO.t + dt / INTRO.dur); const u = Math.max(0, (INTRO.t - .18) / .82), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; drift(el);
       camera.position.lerpVectors(INTRO.p0, dPos, e); camera.position.y += Math.sin(e * Math.PI) * 60; orbit.target.lerpVectors(INTRO.t0, dTar, e); if (!idle || FOCUS) INTRO.t = 1; }
     else if (FX.dive) { camera.position.lerp(orbit.target, 1 - Math.exp(-dt * 3)); }
     else if (FOCUS && focusPose(FOCUS) && idle) { camera.position.lerp(dPos, 1 - Math.exp(-dt * 3.4)); orbit.target.lerp(dTar, 1 - Math.exp(-dt * 4.2)); }
     else if (idle) { focusKey = null; drift(el); camera.position.lerp(dPos, 1 - Math.exp(-dt * 1.8)); orbit.target.lerp(dTar, 1 - Math.exp(-dt * 2.2)); }
-    document.body.classList.toggle("focused", !!FOCUS); orbit.update(); camera.up.set(Math.sin(el * .13) * .03, 1, 0);
+    document.body.classList.toggle("focused", !!FOCUS); orbit.update(); camera.up.set(0, 1, 0);
 
     if ((needPick || (el % 1 < dt)) && lastE) { needPick = false; const o = pick(lastE); hot = o && o.userData.go ? (o.userData.go === "project" ? "projects" : o.userData.go) : null; cv.classList.toggle("hot", !!o);
       if (o) { tipEl.firstElementChild.textContent = tipText(o); tipEl.style.left = lastE.clientX + "px"; tipEl.style.top = lastE.clientY + "px"; tipEl.classList.add("on"); } else tipEl.classList.remove("on"); }
