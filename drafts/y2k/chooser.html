@@ -1,127 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Kamron Soltani · Portfolio</title>
-<meta name="description" content="Kamron Soltani: mechanical engineer (UC Berkeley M.S.) working on mechatronics, product design and physical systems. Projects, resume, and 35mm film photography." />
-<meta property="og:title" content="Kamron Soltani · Portfolio" />
-<meta property="og:description" content="Projects, resume and film photography: as a clean portfolio, or as a chrome 3D world you can fly around." />
-<meta property="og:type" content="website" />
-<meta name="theme-color" content="#07060d" />
-<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
-<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
-<script>
-  // old links like kamronsoltani.com/#projects pointed at the classic homepage: send them straight there
-  if (location.hash && location.hash.length > 1) location.replace("classic.html" + location.hash);
-</script>
-<style>
-  :root { --gold: linear-gradient(180deg, #fff6c8 0%, #ffd34e 38%, #e09a1e 62%, #ffe48a 100%); --rim: linear-gradient(135deg, #fff 0%, #9aa4b0 22%, #f4f7fa 45%, #6f7a88 70%, #e6ebf0 100%);
-    --irid: linear-gradient(115deg, #ff9ad5, #9dffd8 30%, #8fd8ff 55%, #c3a6ff 80%, #ff9ad5); }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body { min-height: 100vh; min-height: 100dvh; color: #e9e6f2; font: 15px/1.5 "Chakra Petch", Verdana, Tahoma, sans-serif; overflow-x: hidden;
-    background: radial-gradient(120% 70% at 50% 0%, #3a0a22 0%, #16061a 45%, #07060d 75%) fixed, #07060d; display: flex; flex-direction: column; align-items: center; }
-  /* stars + a checkered floor running off to the horizon */
-  .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background-image: radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 8%, #fff, transparent), radial-gradient(1.2px 1.2px at 44% 22%, #ffe9b0, transparent), radial-gradient(1px 1px at 61% 12%, #fff, transparent), radial-gradient(1.6px 1.6px at 77% 25%, #fff, transparent), radial-gradient(1px 1px at 90% 9%, #cfe6ff, transparent), radial-gradient(1px 1px at 6% 40%, #fff, transparent), radial-gradient(1.3px 1.3px at 95% 42%, #fff, transparent), radial-gradient(1px 1px at 52% 36%, #fff, transparent), radial-gradient(1px 1px at 35% 44%, #ffd6f0, transparent);
-    animation: tw 6s ease-in-out infinite alternate; }
-  @keyframes tw { to { opacity: .55; } }
-  .floor { position: fixed; left: -50%; right: -50%; bottom: 0; height: 46vh; z-index: 0; pointer-events: none; transform: perspective(420px) rotateX(62deg); transform-origin: 50% 100%;
-    background: repeating-conic-gradient(#3b2c3a 0 25%, #0b080c 0 50%) 0 0 / 90px 90px; -webkit-mask: linear-gradient(to top, #000 10%, transparent 92%); mask: linear-gradient(to top, #000 10%, transparent 92%); opacity: .8; animation: roll 9s linear infinite; }
-  @keyframes roll { to { background-position: 0 90px; } }
-  main { position: relative; z-index: 1; width: min(1060px, 100%); padding: clamp(28px, 6vh, 64px) 18px 40px; display: flex; flex-direction: column; align-items: center; }
-  /* name: gold 3D letters on a black-pearl slab with a chrome rim (same as the 3D site) */
-  .badge { padding: 3px; border-radius: 22px; background: var(--rim); box-shadow: 0 5px 0 #2a2e34, 0 24px 50px rgba(0,0,0,.6), 0 0 60px rgba(255,190,80,.15); animation: sway 7s ease-in-out infinite; }
-  @keyframes sway { 0%, 100% { transform: rotate(-1.2deg) translateY(0); } 50% { transform: rotate(1.2deg) translateY(-4px); } }
-  .badge .in { border-radius: 19px; padding: 14px 30px 12px; text-align: center; background: radial-gradient(120% 90% at 30% 0%, rgba(160,120,255,.22), transparent 55%), radial-gradient(90% 80% at 90% 100%, rgba(80,220,200,.14), transparent 60%), linear-gradient(180deg, #23202c, #0b0a10); }
-  h1 { margin: 0; font: 700 clamp(30px, 6.4vw, 56px)/1.05 "Chakra Petch", Verdana, sans-serif; letter-spacing: .02em; text-transform: uppercase; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 1px 0 #a8650e) drop-shadow(0 2px 0 #8a5008) drop-shadow(0 3px 0 #6a3c06) drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
-  .sub { margin-top: 4px; font: 600 11px Verdana, Tahoma, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #ffd76a; }
-  .ask { margin: clamp(22px, 4vh, 38px) 0 clamp(16px, 3vh, 26px); font: bold 13px Verdana, Tahoma, sans-serif; letter-spacing: .04em; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.35), 0 1px 2px #000; text-align: center; }
-  .ask span { color: #9b97ad; font-weight: normal; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 3vw, 30px); width: 100%; }
-  .card { display: flex; flex-direction: column; text-decoration: none; color: inherit; border-radius: 16px; outline: none; transition: transform .18s ease, box-shadow .18s ease; will-change: transform; }
-  .card .shot { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-  .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
-  .card:hover .shot img, .card:focus-visible .shot img { transform: scale(1.04); }
-  .card .txt { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .card h2 { margin: 0; font: 700 21px/1.15 "Chakra Petch", Verdana, sans-serif; }
-  .card p { margin: 0; font-size: 14px; flex: 1; }
-  .card .go { align-self: flex-start; margin-top: 6px; font: bold 12px Verdana, Tahoma, sans-serif; padding: 9px 16px; border-radius: 999px; }
-  .card .k { font: bold 10px Verdana, sans-serif; opacity: .6; margin-left: 8px; }
-  /* the normal one: the classic site's warm beige + terracotta, offset shadow */
-  .classic { background: #f6ebdc; color: #22170f; border: 2px solid #7f583e; box-shadow: 6px 6px 0 #7a543a; overflow: hidden; }
-  .classic .shot { border-bottom: 2px solid #7f583e; }
-  .classic h2 { color: #22170f; } .classic h2 b { color: #b85c28; }
-  .classic p { color: #5c4638; }
-  .classic .go { color: #fff; background: #b85c28; border: 2px solid #7f583e; box-shadow: 3px 3px 0 #7a543a; }
-  .classic:hover, .classic:focus-visible { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 #7a543a; }
-  /* the cool one: black pearl with a chrome rim and an iridescent edge */
-  .cool { padding: 3px; background: var(--rim); box-shadow: 0 5px 0 #2a2e34, 0 30px 60px rgba(0,0,0,.6); }
-  .cool .wrap { border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; flex: 1; background: radial-gradient(120% 60% at 100% 0%, rgba(150,110,230,.22), transparent 60%), linear-gradient(180deg, #1c1828, #0a0910); }
-  .cool .shot { border-bottom: 2px solid transparent; border-image: var(--irid) 1; }
-  .cool h2 { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 #8a5008) drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
-  .cool p { color: #cfcbe0; text-shadow: 0 0 8px rgba(255,255,255,.12); }
-  .cool .go { color: #fff; text-shadow: 0 1px 2px #000; border: 1px solid rgba(255,255,255,.55); background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.06) 50%, rgba(0,0,0,.2) 51%, rgba(255,255,255,.1)), linear-gradient(115deg, rgba(255,154,213,.45), rgba(143,216,255,.4) 50%, rgba(195,166,255,.45)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 3px 10px rgba(0,0,0,.45); }
-  .cool:hover, .cool:focus-visible { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 5px 0 #2a2e34, 0 30px 60px rgba(0,0,0,.6), 0 0 34px rgba(255,200,90,.35); }
-  .tag { position: absolute; left: 10px; bottom: 10px; font: bold 10px Verdana, sans-serif; letter-spacing: .08em; padding: 4px 9px; border-radius: 4px; }
-  .classic .tag { background: #f9efdf; color: #b85c28; border: 1.5px solid #7f583e; }
-  .cool .tag { color: #fff; background: #ff2d55; box-shadow: 0 0 12px rgba(255,45,85,.6); }
-  .card:focus-visible { outline: 3px solid #ffd76a; outline-offset: 4px; }
-  .note { margin-top: clamp(18px, 3vh, 28px); font: 11px Verdana, Tahoma, sans-serif; color: #8d89a0; text-align: center; }
-  @media (max-width: 720px) {
-    .cards { grid-template-columns: 1fr; }
-    .card .shot { aspect-ratio: 2 / 1; }
-    .card .txt { padding: 12px 14px 14px; gap: 6px; }
-    .card h2 { font-size: 19px; } .card p { font-size: 13px; }
-    .card .go { margin-top: 2px; }
-    .badge .in { padding: 12px 18px 10px; }
-    .sub { letter-spacing: .12em; font-size: 10px; }
-    main { padding-top: 22px; }
-    .ask { margin: 18px 0 14px; }
-  }
-  @media (hover: none) { .ask span, .card .k { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .badge, .floor, .sky { animation: none; } .card, .card .shot img { transition: none; } }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
+  <title>Kamron Soltani | Portfolio</title>
+  <meta name="description" content="Kamron Soltani, mechanical engineering graduate student at UC Berkeley. Mechatronics, controls, wearables, and human centered design." />
+  <meta property="og:title" content="Kamron Soltani | Portfolio" />
+  <meta property="og:description" content="Projects, resume and film photography: as a clean portfolio, or as a chrome 3D world you can fly around." />
+  <meta property="og:type" content="website" />
+  <script>
+    // old links like kamronsoltani.com/#projects pointed at the classic homepage: send them straight there
+    if (location.hash && location.hash.length > 1) location.replace("classic.html" + location.hash);
+  </script>
+  <link rel="stylesheet" href="styles.css?v=film16" />
+  <style>
+    .pick { padding: clamp(28px, 6vh, 64px) 0 var(--section-space); }
+    .pick-intro { margin-bottom: 30px; }
+    .pick-intro h1 .name { color: var(--primary); text-decoration: underline dotted; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+    .pick-intro p { margin: 14px 0 0; max-width: 62ch; color: var(--text-muted); font-size: 1.05rem; }
+    .pick-intro p b { color: var(--text); }
+    .pick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: stretch; }
+    a.pick-card { color: inherit; text-decoration: none; transition: var(--tile-lift-transition); }
+    a.pick-card:hover, a.pick-card:focus-visible { transform: var(--tile-lift-transform); border-color: var(--tile-lift-border); box-shadow: 9px 9px 0 var(--shadow-deep); }
+    a.pick-card:active { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--shadow-deep); }
+    a.pick-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+    .pick-shot { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 2px solid var(--border); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--shadow-deep); background: #1a1410; margin-bottom: 16px; }
+    .pick-shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+    a.pick-card:hover .pick-shot img { transform: scale(1.03); }
+    .pick-card h2 { margin: 0 0 6px; font-size: 1.7rem; }
+    .pick-card h2 span { color: var(--primary); }
+    .pick-card p { margin: 0; color: var(--text-muted); flex: 1; }
+    .pick-go { align-self: flex-start; margin-top: 18px; color: #fff4e3; background: var(--primary); border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--shadow-deep); border-radius: var(--radius); padding: 9px 16px; font-weight: 700; font-family: var(--headline-font); }
+    a.pick-card:hover .pick-go { background: var(--accent); }
+    .pick-key { display: inline-block; margin-left: 10px; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 4px; font-size: .75rem; line-height: 1.5; opacity: .8; }
+    .pick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+    .pick-chips span { font-size: .72rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--subaccent); border: 1px solid var(--border); background: var(--section-h2-fill); border-radius: 999px; padding: 1px 9px; }
+    .pick-note { margin-top: 30px; color: var(--text-muted); font-size: .92rem; }
+    .pick-header-note { color: var(--text-muted); font-weight: 700; font-family: var(--headline-font); font-size: 1rem; }
+    @media (max-width: 860px) {
+      .container { width: min(1200px, 92%); }
+      .pick-grid { grid-template-columns: 1fr; gap: 26px; }
+      .pick-header-note { display: none; }
+      .pick-intro { margin-bottom: 18px; }
+      .pick { padding-top: 18px; }
+      .pick-intro h1 { font-size: 1.9rem; }
+      .pick-intro p { font-size: .95rem; margin-top: 8px; }
+      .pick-chips { display: none; }
+      .pick-shot { aspect-ratio: 21 / 9; margin-bottom: 12px; }
+      .pick-card h2 { font-size: 1.4rem; }
+      .pick-card p { font-size: .92rem; }
+      .pick-go { margin-top: 12px; }
+      .pick-grid { gap: 18px; }
+    }
+    @media (hover: none) { .pick-key { display: none; } }
+    @media (prefers-reduced-motion: reduce) { a.pick-card, .pick-shot img { transition: none; } }
+  </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
-<div class="floor" aria-hidden="true"></div>
-<main>
-  <div class="badge"><div class="in"><h1>Kamron Soltani</h1><div class="sub">Mechanical Engineer · UC Berkeley</div></div></div>
-  <p class="ask">Two ways to see my work. Pick one. <span>(press 1 or 2)</span></p>
-  <div class="cards">
-    <a class="card classic" href="classic.html" data-k="1">
-      <div class="shot"><img src="assets/chooser/classic.jpg" alt="Preview of the classic portfolio" width="800" height="600" /><span class="tag">CLASSIC</span></div>
-      <div class="txt">
-        <h2>The <b>normal</b> one</h2>
-        <p>Clean, quick, easy to read. Projects, film photography, resume and contact, all on one page.</p>
-        <span class="go">Open the portfolio →<span class="k">1</span></span>
-      </div>
-    </a>
-    <a class="card cool" href="world.html" data-k="2">
-      <div class="wrap">
-        <div class="shot"><img src="assets/chooser/world.jpg" alt="Preview of the 3D chrome world" width="800" height="600" /><span class="tag">● 3D</span></div>
-        <div class="txt">
-          <h2>The cool one</h2>
-          <p>A Y2K chrome world you fly around in 3D: live TVs, volcanoes, parachuting aliens. Sound on. Best on a laptop.</p>
-          <span class="go">Enter the world →<span class="k">2</span></span>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html">Kamron Soltani</a>
+      <span class="pick-header-note">Pick a version ↓</span>
+    </div>
+  </header>
+  <main>
+    <section class="pick">
+      <div class="container">
+        <div class="hero-panel pick-intro">
+          <p class="eyebrow">Welcome</p>
+          <h1>Hi, I&rsquo;m <span class="name">Kamron</span>!</h1>
+          <p>I&rsquo;m a mechanical engineer (<b>UC Berkeley</b> M.S.) working on <b>mechatronics</b>, <b>product design</b> and <b>physical systems</b>. There are two versions of this portfolio. Pick one; you can switch any time.</p>
         </div>
+        <div class="pick-grid">
+          <a class="hero-panel pick-card" href="classic.html" data-k="1">
+            <p class="eyebrow">Classic</p>
+            <div class="pick-shot"><img src="assets/chooser/classic.jpg" alt="Preview of the classic portfolio" width="800" height="600" /></div>
+            <div class="pick-chips"><span>Quick</span><span>Easy to read</span><span>Phone friendly</span></div>
+            <h2>The <span>normal</span> one</h2>
+            <p>Projects, film photography, resume and contact, laid out on clean pages.</p>
+            <span class="pick-go">Open the portfolio →<span class="pick-key">1</span></span>
+          </a>
+          <a class="hero-panel pick-card" href="world.html" data-k="2">
+            <p class="eyebrow">3D · Y2K</p>
+            <div class="pick-shot"><img src="assets/chooser/world.jpg" alt="Preview of the 3D chrome world" width="800" height="600" /></div>
+            <div class="pick-chips"><span>Interactive</span><span>Sound on</span><span>Best on a laptop</span></div>
+            <h2>The <span>cool</span> one ✦</h2>
+            <p>The same work inside a chrome 3D world you fly around: live TVs, volcanoes, parachuting aliens.</p>
+            <span class="pick-go">Enter the world →<span class="pick-key">2</span></span>
+          </a>
+        </div>
+        <p class="pick-note">Same projects and photos in both versions.</p>
       </div>
-    </a>
-  </div>
-  <p class="note">Same projects and photos in both.</p>
-</main>
-<script>
-  // warm up whichever one you're leaning toward
-  const warmed = new Set();
-  const warm = (href) => { if (warmed.has(href)) return; warmed.add(href); const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l); };
-  document.querySelectorAll(".card").forEach((c) => { ["pointerenter", "focus", "touchstart"].forEach((ev) => c.addEventListener(ev, () => warm(c.getAttribute("href")), { passive: true })); });
-  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; const c = document.querySelector(`.card[data-k="${e.key}"]`); if (c) location.href = c.getAttribute("href"); });
-  // the classic page is light: prefetch it once the menu is idle
-  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => warm("classic.html"));
-</script>
+    </section>
+  </main>
+  <script>
+    // warm up whichever one you're leaning toward
+    const warmed = new Set();
+    const warm = (href) => { if (warmed.has(href)) return; warmed.add(href); const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l); };
+    document.querySelectorAll(".pick-card").forEach((c) => { ["pointerenter", "focus", "touchstart"].forEach((ev) => c.addEventListener(ev, () => warm(c.getAttribute("href")), { passive: true })); });
+    addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; const c = document.querySelector(`.pick-card[data-k="${e.key}"]`); if (c) location.href = c.getAttribute("href"); });
+    (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => warm("classic.html"));
+  </script>
 </body>
 </html>

@@ -1632,7 +1632,7 @@
 (function () {
   const KEY = "ks-sound"; let want = true; try { want = localStorage.getItem(KEY) !== "off"; } catch (_) {}
   const btn = document.getElementById("snd");
-  let ctx = null, master = null, wet = null, ducked = false, started = false, timer = null;
+  let ctx = null, master = null, wet = null, ducked = false, started = false, timer = null; let sfx = null, clickBuf = null;
   const LEVEL = .16, DUCK = .035;
   const paint = () => { btn.textContent = want ? "♪ sound on" : "♪ sound off"; btn.classList.toggle("on", want); btn.setAttribute("aria-pressed", want ? "true" : "false"); };
   paint();
@@ -1640,7 +1640,7 @@
   const ramp = (t = 1.6) => { if (!master) return; const now = ctx.currentTime; master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(target(), now + t); };
   function build() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    try { ctx = new AC({ latencyHint: "interactive" }); } catch (_) { ctx = new AC(); } master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
     // generated reverb: a long, dark, stereo tail
     const len = ctx.sampleRate * 5, ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
@@ -1675,11 +1675,14 @@
   document.addEventListener("visibilitychange", () => ramp(.4));
   window.AMB = {
     duck(on) { ducked = !!on; ramp(.8); },
-    blip(hit) { if (!ctx || !want || ctx.state !== "running") return; const t = ctx.currentTime, g = ctx.createGain(); g.connect(master); if (wet) { const s = ctx.createGain(); s.gain.value = .5; g.connect(s); s.connect(wet); }
-      if (hit) { [1318.5, 1760].forEach((f, k) => { const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = f; o.connect(g); o.start(t + k * .06); o.stop(t + .5); });
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .45); }
-      else { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(90, t + .18); o.connect(g); o.start(t); o.stop(t + .25);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .22); } }
+    // crisp UI clicks: a dry, fast transient straight to the speakers (no reverb, no fade-in, not ducked)
+    blip(hit) { if (!ctx || !want || ctx.state !== "running" || document.hidden) return; const t = ctx.currentTime + .003;
+      if (!sfx) { sfx = ctx.createGain(); sfx.gain.value = .8; sfx.connect(ctx.destination); const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .03), ctx.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; clickBuf = b; }
+      const env = (g, peak, dur, at = t) => { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + .0015); g.gain.exponentialRampToValueAtTime(.0001, at + dur); };
+      const tone = (f, peak, dur, at = t, type = "sine", drop = 1) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); if (drop !== 1) o.frequency.exponentialRampToValueAtTime(f * drop, at + dur * .7); env(g, peak, dur, at); o.connect(g); g.connect(sfx); o.start(at); o.stop(at + dur + .02); };
+      const tick = (hpF, peak, dur) => { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = clickBuf; f.type = "highpass"; f.frequency.value = hpF; env(g, peak, dur); n.connect(f); f.connect(g); g.connect(sfx); n.start(t); n.stop(t + .03); };
+      if (hit) { tick(4200, .32, .012); tone(1568, .2, .09); tone(3136, .07, .06); tone(2349, .17, .12, t + .055); tone(4698, .05, .07, t + .055); }
+      else { tick(1400, .2, .01); tone(300, .28, .07, t, "sine", .45); tone(150, .12, .05, t, "triangle", .6); } }
   };
 })();
 </script>

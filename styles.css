@@ -3167,3 +3167,19 @@ html.js-ready .page-settle > .container.project-detail > :nth-child(n + 5) {
     transform: none !important;
   }
 }
+
+/* --- switch over to the 3D chrome-world version of the site --- */
+.nav-links a.nav-3d {
+  color: #fff4e3;
+  background: var(--primary);
+  border: 2px solid var(--border);
+  box-shadow: 3px 3px 0 var(--shadow-deep);
+  white-space: nowrap;
+}
+.nav-links a.nav-3d:hover {
+  color: #fff4e3;
+  background: var(--accent);
+  border-color: var(--border);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow-deep);
+}
