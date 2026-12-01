@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://player.vimeo.com" /><link rel="preconnect" href="https://i.vimeocdn.com" /><link rel="preconnect" href="https://www.youtube-nocookie.com" /><link rel="preconnect" href="https://i.ytimg.com" crossorigin /><link rel="preconnect" href="https://s.ytimg.com" /><link rel="preconnect" href="https://www.google.com" /><link rel="preconnect" href="https://googlevideo.com" />
-<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Orbitron:wght@500;700&family=Exo+2:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Zen+Dots&family=Orbitron:wght@500;700&family=Exo+2:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
 <style>
   :root {
     --ink: #0b0a12; --red: #ff5a4e; --gold: #d8aa36; --teal: #2ec4b6; --mus: #ffe36e; --cyan: #7ad7ff; --pink: #ff7ad9;
@@ -248,8 +248,8 @@
 
   /* ===== iridescence on the pages (same pearl as the homepage badges) ===== */
   :root { --irid: linear-gradient(115deg, #ff9ad5 0%, #ffe39a 17%, #9dffd8 34%, #8fd8ff 51%, #c3a6ff 68%, #ff9ad5 85%, #ffe39a 100%); }
-  #win .in { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 30%, rgba(0,0,0,0)), rgba(10,8,18,.3);
-    backdrop-filter: blur(5px) saturate(1.25) brightness(.58); -webkit-backdrop-filter: blur(5px) saturate(1.25) brightness(.58); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.06); }
+  #win .in { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 30%, rgba(0,0,0,0)), rgba(8,6,15,.7);
+    backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.06); }
   #win .in::before { display: none; }
   @keyframes drift { from { transform: translateX(-18%) translateY(-6%); } to { transform: translateX(18%) translateY(6%); } }
   #win .bar, #view { position: relative; z-index: 1; }
@@ -398,6 +398,20 @@
     .lbnav { width: 44px; height: 44px; }
   }
   @media (max-width: 1200px) { #dock .eggs { display: none; } #win { width: 64vw; } #dock button { padding: 8px 10px 7px; } }
+  /* ===== boot log while the world loads (same look as the home screen) ===== */
+  #boot { position: fixed; inset: 0; z-index: 200; background: #000; color: #fff; font: clamp(17px, 2.1vw, 22px)/1.2 VT323, "Courier New", monospace; display: flex; align-items: center; justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); transition: opacity .45s ease, visibility 0s .45s; cursor: default; }
+  #boot.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  #boot .bt-in { width: min(78ch, 100%); }
+  #boot p { margin: 0; }
+  #boot .bt-head { margin-bottom: 1em; }
+  #bt-log p { white-space: pre-wrap; min-height: 1.2em; }
+  #bt-log .ok { color: #5cff7a; } #bt-log .run { color: #ffd76a; } #bt-log .skip { color: #8a8a8a; } #bt-log .dim { color: #bdbdbd; }
+  .bt-bar { margin-top: 1em; display: flex; align-items: center; gap: 1ch; }
+  #bt-fill { flex: 1; height: .7em; border: 2px solid #fff; background: linear-gradient(90deg, #fff var(--p, 0%), transparent var(--p, 0%)); }
+  #bt-pct { width: 4ch; text-align: right; }
+  .bt-skip { margin-top: .8em; color: #bdbdbd; }
+  @media (max-width: 600px) { #boot .bt-mem { display: none; } }
   /* ===== first-visit pointers: same chrome pill as the easter-egg tips, with a little pointer ===== */
   .hint { position: fixed; z-index: 36; left: 0; top: 0; pointer-events: none; opacity: 0; --dx: 0px; transition: opacity .35s ease; }
   .hint.on { opacity: 1; }
@@ -430,6 +444,12 @@
 </style>
 </head>
 <body>
+<div id="boot" role="status" aria-live="polite" aria-label="Loading the world"><div class="bt-in">
+  <p class="bt-head">KSBOOT version 1.0<span class="bt-mem"> &nbsp;(640K lower / 65536K upper memory)</span></p>
+  <div id="bt-log"></div>
+  <p class="bt-bar"><span id="bt-fill"></span><span id="bt-pct">0%</span></p>
+  <p class="bt-skip" id="bt-skip" hidden>press any key or tap to skip</p>
+</div></div>
 <button id="skip" type="button">Skip the 3D: open the About page</button>
 <div id="tv3d" aria-hidden="true"></div>
 <canvas id="world" aria-label="A chrome 3D world. Drag to look around, click a floating object to open that section." tabindex="0"></canvas>
@@ -484,7 +504,7 @@
       if (pi === 0) { const im = new Image(); im.decoding = "async"; im.onload = im.onerror = done; im.src = u; }
       else fetch(u, { mode: "no-cors", credentials: "omit" }).then((r) => r.blob()).catch(() => {}).finally(done); } };
   const NETC = navigator.connection || {}, SLOWNET = !!NETC.saveData || /(^|-)2g|3g/.test(NETC.effectiveType || "");
-  const QP = new Map(); const warm = (url, pri = 2) => { if (!url || (pri === 2 && SLOWNET)) return; if (WARMED.has(url)) { const was = QP.get(url); if (was != null && pri < was) { const q = WQ[was], j = q.indexOf(url); if (j >= 0) { q.splice(j, 1); WQ[pri].push(url); QP.set(url, pri); pump(); } } return; } WARMED.add(url); QP.set(url, pri); WQ[pri].push(url); pump(); };
+  const QP = new Map(); const warm = (url, pri = 2) => { if (!url || DRY || (pri === 2 && SLOWNET)) return; if (WARMED.has(url)) { const was = QP.get(url); if (was != null && pri < was) { const q = WQ[was], j = q.indexOf(url); if (j >= 0) { q.splice(j, 1); WQ[pri].push(url); QP.set(url, pri); pump(); } } return; } WARMED.add(url); QP.set(url, pri); WQ[pri].push(url); pump(); };
   const STAGE = 1000;
   const bg = (p) => `background:#0b0a12 url('${K.tiny(p)}') center/cover no-repeat`;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -524,7 +544,12 @@
       if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); } }, true);
     window.__say = say; }
   const NAMES = { about: "About", projects: "Projects", project: "Project", resume: "Resume", film: "Film photography", hobbies: "Outside of engineering", contact: "Say hi" };
-  const render = (html, title) => { if ($("#wtitle").tagName === "IMG") $("#wtitle").outerHTML = `<div class="badge3d"><span id="wtitle" class="gold3d"></span></div>`; $("#wtitle").textContent = title; view.classList.remove("swap"); view.innerHTML = html;
+  let DRY = null; // set to an array while the boot pre-builds every page's chrome titles
+  const dryTitles = (html, title) => { const tp = document.createElement("template"); tp.innerHTML = html; const c = tp.content, q = DRY;
+    if (title) q.push([title, "big"]); c.querySelectorAll(".title, h1.big").forEach((el) => q.push([el.textContent.trim(), "big"]));
+    c.querySelectorAll(".st h2").forEach((el) => q.push([el.textContent.trim(), "h2"]));
+    c.querySelectorAll(".sect").forEach((el) => { const tn = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (tn) q.push([tn.textContent.trim(), "h2"]); }); };
+  const render = (html, title) => { if (DRY) return dryTitles(html, title); if ($("#wtitle").tagName === "IMG") $("#wtitle").outerHTML = `<div class="badge3d"><span id="wtitle" class="gold3d"></span></div>`; $("#wtitle").textContent = title; view.classList.remove("swap"); view.innerHTML = html;
     const T = window.__title3D, bt = T && T(title, "big");
     if (bt) $("#wtitle").parentNode.outerHTML = `<img id="wtitle" class="t3d bar-t3d" src="${bt.url}" alt="${K.esc(title)}" style="height:${Math.round(bt.h * .5)}px">`;
     view.querySelectorAll(".title, h1.big").forEach((el) => { const txt = el.textContent.trim(), t = T && T(txt, "big"); if (t) { el.classList.add("t3d-wrap"); el.innerHTML = `<img class="t3d" src="${t.url}" alt="${K.esc(txt)}" style="height:${Math.round(t.h * (el.tagName === "H1" ? .95 : .78))}px">`; } else { el.classList.add("badge3d"); el.innerHTML = `<span class="gold3d">${el.innerHTML}</span>`; } });
@@ -571,6 +596,10 @@
         else out += shape(a) === "wide" ? fig(a, "full") : side(a); }
       return `<section class="st-sec">${out}${B.join("")}</section>`; }).join("");
   }
+  window.__dryAll = () => { DRY = []; const go1 = (f) => { try { f(); } catch (_) {} };
+    ['about', 'projects', 'resume', 'hobbies', 'contact', 'film'].forEach((k) => go1(() => VIEWS[k]()));
+    K.projects.forEach((p, i) => go1(() => VIEWS.project(i))); K.film.forEach((a, i) => go1(() => VIEWS.film(i))); K.hobbies.forEach((h) => go1(() => VIEWS.hobbies(h.key)));
+    const out = DRY; DRY = null; const seen = new Set(); return out.filter(([t, k]) => t && !seen.has(k + t) && seen.add(k + t)); };
   const VIEWS = {
     about() {
       render(`<div class="hero"><div class="avatar"><img src="${K.img(K.peek, 400)}" alt="Kamron"></div>
@@ -688,7 +717,7 @@
   }).catch(() => {});
 
   const hasGL = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
-  if (!window.THREE || !hasGL) { document.body.classList.add("nogl"); $("#loader").classList.add("gone"); setTimeout(window.__warmPhotos, 2000); $("#fade").classList.add("gone"); go("about"); return; }
+  if (!window.THREE || !hasGL) { document.body.classList.add("nogl"); $("#loader").classList.add("gone"); { const b = $("#boot"); if (b) b.remove(); } window.__booted = true; setTimeout(window.__warmPhotos, 2000); $("#fade").classList.add("gone"); go("about"); return; }
 
   /* ===== toast + easter-egg counter ===== */
   const toastEl = $("#toast"); let toastT;
@@ -1627,7 +1656,7 @@
     else if (!win.classList.contains("on")) { perf.acc += Math.min(rdt, .5); perf.n++; if (perf.acc > 2) { const avg = perf.acc / perf.n, want = 1 / perf.fps; perf.acc = 0; perf.n = 0; perf.cool = Math.max(0, perf.cool - 1);
         // governor: steps down one notch only after two slow readings in a row, steps back up when it's smooth again.
         // ignores the first seconds (loading, shader warm-up) and throttled stretches (window covered, tab in the background)
-        if (el < 6 || avg > .25) { perf.slow = 0; perf.good = 0; }
+        if (!window.__booted || performance.now() - window.__bootAt < 3000 || avg > .25) { perf.slow = 0; perf.good = 0; }
         else if (avg > want * 1.3) { perf.good = 0; if (++perf.slow >= 2) { perf.slow = 0; perf.cool = 4; if (el - (perf.upAt || -99) < 12) perf.locked = true; // it just went up and couldn't hold it: stay put from now on
           if (QPR > MINPR + .01) { QPR = Math.max(MINPR, QPR - .12); renderer.setPixelRatio(QPR); size(); }
           else if (perf.shadows && renderer.shadowMap.enabled) perf.shadows = false; // shadows hold still (last frame of them stays)
@@ -1709,6 +1738,47 @@
     kingsBeam.material.opacity = (BEAM.lit || performance.now() < beamUntil) ? .45 + Math.sin(el * 6) * .15 : 0;
     extraTick(dt); if (perf.shadows && (shadowTick = (shadowTick + 1) % 3) === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); if (cssR) cssR.render(cssScene, camera); };
   loop();
+
+  /* ---- boot log: the world loads, warms up and compiles behind this, so the first seconds inside are smooth ---- */
+  { const bootEl = $("#boot"), log = $("#bt-log"), fill = $("#bt-fill"), pctEl = $("#bt-pct"), skipEl = $("#bt-skip"), T0 = performance.now();
+    window.__introDone = true; // the zoo, the robot and the car start loading now, behind the log
+    const SPIN = ["*   ", " *  ", "  * ", "   *", "  * ", " *  "]; let spinI = 0; const lines = [];
+    const paint = (x) => { const tag = x.state === "ok" ? '<span class="ok">  OK  </span>' : x.state === "skip" ? '<span class="skip"> SKIP </span>' : `<span class="run"> ${SPIN[spinI % SPIN.length]} </span>`;
+      x.p.innerHTML = `[${tag}] ${x.label}${x.note ? ' <span class="dim">' + x.note + "</span>" : ""}`; };
+    const L = (label) => { const x = { p: document.createElement("p"), label, state: "run", note: "" }; x.set = (st, note = x.note) => { x.state = st; x.note = note; paint(x); }; log.appendChild(x.p); lines.push(x); paint(x); return x; };
+    let prog = 0; const setProg = (v) => { prog = Math.max(prog, Math.min(1, v)); fill.style.setProperty("--p", (prog * 100).toFixed(1) + "%"); pctEl.textContent = Math.round(prog * 100) + "%"; };
+    const spinT = setInterval(() => { spinI++; lines.forEach((x) => x.state === "run" && paint(x)); }, 110);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = async (fn, max, each) => { const t = performance.now(); while (!fn() && performance.now() - t < max) { if (each) each(); await sleep(80); } return fn(); };
+    let skipped = false; const skip = () => { skipped = true; };
+    setTimeout(() => { if (window.__booted) return; skipEl.hidden = false; addEventListener("keydown", skip, { once: true }); bootEl.addEventListener("pointerdown", skip, { once: true }); }, 9000);
+    const gpu = ((GLR.match(/(Apple [^,)]*|NVIDIA [^,(]*|GeForce [^,(]*|Radeon [^,(]*|AMD [^,(]*|Intel[^,(]*|Mali[^,(]*|Adreno[^,(]*|SwiftShader)/i) || [""])[0]).replace(/\s+/g, " ").trim();
+    (async () => {
+      L("Started WebGL renderer").set("ok", (renderer.capabilities.isWebGL2 ? "WebGL2" : "WebGL") + (gpu ? " · " + gpu : "")); setProg(.04); await sleep(70);
+      L("Mounted /content").set("ok", `${K.projects.length} projects · ${K.film.length} film rolls · ${K.hobbies.length} hobbies`); setProg(.07); await sleep(70);
+      const c = L("Fetching models, photos and fonts");
+      await until(() => skipped || (performance.now() - T0 > 3800 && LD.total > 0 && LD.done >= LD.total && performance.now() - LD.lastChange > 600), 20000,
+        () => { c.note = LD.total ? `${LD.done}/${LD.total}` : ""; paint(c); setProg(.07 + .5 * (LD.total ? LD.done / LD.total : 0)); });
+      c.set(skipped ? "skip" : "ok", `${LD.done}/${LD.total}`); setProg(.57);
+      const d = L("Building chrome signs"); await until(() => skipped || FONT3D, 6000); d.set(FONT3D ? "ok" : "skip", ""); setProg(.6);
+      const e = L("Tuning live TV"); await until(() => skipped || tvs.every((t) => t.cur), 7000);
+      e.set(tvs.some((t) => t.cur) ? "ok" : "skip", tvs.map((t) => t.cur && t.cur[0]).filter(Boolean).join(" · ")); setProg(.64);
+      const f = L("Forging page titles");
+      if (!skipped && window.__dryAll && window.__title3D && FONT3D) { const list = window.__dryAll(); let i = 0;
+        for (const [txt, kind] of list) { if (skipped) break; try { window.__title3D(txt, kind); window.__title3D(txt, kind, true); } catch (_) {} if (++i % 2 === 0 || i === list.length) { f.note = `${i}/${list.length}`; paint(f); setProg(.64 + .22 * i / list.length); await sleep(0); } }
+        f.set(skipped ? "skip" : "ok"); } else f.set("skip");
+      setProg(.86);
+      const g = L("Compiling shaders, uploading textures"); await sleep(40);
+      if (!skipped) { let nt = 0; try { updateEnv(); renderer.compile(scene, camera); } catch (_) {}
+        if (renderer.initTexture) { const seen = new Set(); scene.traverse((o) => { if (!o.material) return; [].concat(o.material).forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isVideoTexture && v.image && !seen.has(v)) { seen.add(v); try { renderer.initTexture(v); nt++; } catch (_) {} } } }); }); }
+        g.set("ok", `${renderer.info.programs ? renderer.info.programs.length : "?"} programs · ${nt} textures`); }
+      else g.set("skip");
+      setProg(1); await sleep(160);
+      L("Reached target world").set("ok"); await sleep(320);
+      clearInterval(spinT); window.__booted = true; window.__bootAt = performance.now(); bootEl.classList.add("gone"); dispatchEvent(new Event("ks-booted"));
+      setTimeout(() => bootEl.remove(), 800);
+    })().catch(() => { clearInterval(spinT); window.__booted = true; window.__bootAt = performance.now(); bootEl.classList.add("gone"); dispatchEvent(new Event("ks-booted")); });
+  }
   if (SOFTGL) setTimeout(() => toast("tip: turn on hardware acceleration in your browser settings for a much smoother world", 9000), 4500);
 
   /* ---- first visit: a few quiet pointers, one at a time; the ? button plays them again ---- */
@@ -1737,7 +1807,8 @@
     cv.addEventListener("pointerdown", () => { if (run) setTimeout(stop, 600); });
     $("#dock").addEventListener("click", stop, true);
     new MutationObserver(() => { if (win.classList.contains("on")) stop(); }).observe(win, { attributes: true, attributeFilter: ["class"] });
-    if (!seen()) setTimeout(() => { if (!FOCUS && !win.classList.contains("on")) play(); }, 2200);
+    const startHints = () => { if (!seen()) setTimeout(() => { if (!FOCUS && !win.classList.contains("on")) play(); }, 1200); };
+    if (window.__booted) startHints(); else addEventListener("ks-booted", startHints, { once: true });
     // the first page you open gets one pointer at its close button
     const WKEY = "ks-hints-win-1"; let wDone = false; try { wDone = localStorage.getItem(WKEY) === "1"; } catch (_) {}
     new MutationObserver(() => { if (wDone || !win.classList.contains("on")) return; wDone = true; try { localStorage.setItem(WKEY, "1"); } catch (_) {}
@@ -1838,5 +1909,6 @@
   };
 })();
 </script>
+<script>setTimeout(() => { if (!window.__booted) { const b = document.getElementById("boot"); if (b) b.classList.add("gone"); window.__booted = true; window.__bootAt = performance.now(); dispatchEvent(new Event("ks-booted")); } }, 32000);</script>
 </body>
 </html>
