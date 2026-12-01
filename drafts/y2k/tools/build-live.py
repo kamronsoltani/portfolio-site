@@ -1,7 +1,7 @@
 """
 Build the live site from the 3D draft:
   drafts/y2k/world.html  ->  world.html (site root)
-  drafts/y2k/chooser.html ->  index.html (boot screen, preloads the world)
+  (index.html is the same page: the boot screen is built in)
   data files             ->  world/
   service worker         ->  sw.js (site root, so it can cache photos for the whole site)
 Run:  python3 drafts/y2k/tools/build-live.py
@@ -32,12 +32,8 @@ rep('fetch("/api/espn/sac/schedule")', 'fetch("https://site.api.espn.com/apis/si
 s = re.sub(r"window\.__ksScene = \(\) => scene; ", "", s)
 s = re.sub(r"window\.__ksInfo = \(\) => \(\{[^;]*\}\);", "", s)
 (ROOT / "world.html").write_text(s)
-# the homepage is the boot screen: tap to enter, and it preloads everything the world needs meanwhile
-pre = ["world.html"] + re.findall(r'<script src="([^"]+)"', s)
-pre += re.findall(r'"(https://cdn\.jsdelivr\.net/npm/three@0\.128\.0/examples/fonts/[^"]+\.json)"', s)[:1]
-boot = (SRC / "chooser.html").read_text()
-boot = re.sub(r"/\*PRELOAD\*/.*?/\*END\*/", lambda m: "/*PRELOAD*/" + json.dumps(pre) + "/*END*/", boot, flags=re.S)
-(ROOT / "index.html").write_text(boot)
+# the homepage IS the world: its boot screen starts loading everything the moment the page opens
+(ROOT / "index.html").write_text(s)
 
 out = ROOT / "world"
 out.mkdir(exist_ok=True)
@@ -49,4 +45,4 @@ if snap.exists():
     (out / "yt-snapshot.js").write_text("/* last-known live stream ids per channel (used when the live-id relay isn't available) */\nwindow.KS_YT = " + snap.read_text().strip() + ";\n")
 elif not (out / "yt-snapshot.js").exists():
     (out / "yt-snapshot.js").write_text("window.KS_YT = {};\n")
-print("built index.html (boot) + world.html + world/ + sw.js; preloads", len(pre), "files")
+print("built index.html + world.html (same page) + world/ + sw.js")

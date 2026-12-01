@@ -9,7 +9,7 @@
 <meta property="og:title" content="Kamron Soltani · Mechanical Engineer" />
 <meta property="og:description" content="Projects, resume and film photography, in a chrome 3D world you can fly around." />
 <meta property="og:type" content="website" />
-<meta name="theme-color" content="#0b0a12" />
+<meta name="theme-color" content="#000000" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -64,7 +64,7 @@
   #win .bar .x { font: 700 12px var(--ui); letter-spacing: .12em; color: #fff; background: #0b0a12; border: 0; border-radius: 999px; padding: 7px 13px 6px; cursor: pointer; }
   #win .bar .x:hover { background: #fff; color: #0b0a12; }
   #view { flex: 1; overflow: auto; padding: 22px 26px 30px; scrollbar-width: thin; scrollbar-color: #7ad7ff transparent; }
-  #view.swap { animation: sw .5s ease; } @keyframes sw { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+  #view.swap { animation: sw .24s ease-out; } @keyframes sw { from { opacity: 0; transform: translateY(6px); } }
 
   /* content */
   .title, h1.big { font: 400 28px/1.15 var(--y2k); margin: 0; letter-spacing: .01em; background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
@@ -248,8 +248,8 @@
 
   /* ===== iridescence on the pages (same pearl as the homepage badges) ===== */
   :root { --irid: linear-gradient(115deg, #ff9ad5 0%, #ffe39a 17%, #9dffd8 34%, #8fd8ff 51%, #c3a6ff 68%, #ff9ad5 85%, #ffe39a 100%); }
-  #win .in { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 30%, rgba(0,0,0,0)), rgba(8,6,15,.7);
-    backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.06); }
+  #win .in { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 30%, rgba(0,0,0,0)), rgba(16,13,28,.72);
+    backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.06); }
   #win .in::before { display: none; }
   @keyframes drift { from { transform: translateX(-18%) translateY(-6%); } to { transform: translateX(18%) translateY(6%); } }
   #win .bar, #view { position: relative; z-index: 1; }
@@ -402,6 +402,14 @@
   #boot { position: fixed; inset: 0; z-index: 200; background: #000; color: #fff; font: clamp(17px, 2.1vw, 22px)/1.2 VT323, "Courier New", monospace; display: flex; align-items: center; justify-content: center;
     padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); transition: opacity .45s ease, visibility 0s .45s; cursor: default; }
   #boot.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  #boot:not(.run) .bt-run, #boot.run .bt-menu { display: none; }
+  #boot:not(.run) { cursor: pointer; }
+  .bt-box { border: 3px double #fff; padding: .35em 0; min-height: 7.5em; margin-bottom: 1em; }
+  .bt-box a { display: block; padding: .15em 1ch; color: #000; background: #fff; text-decoration: none; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+  .bt-box a:focus-visible { outline: 2px solid #ffd76a; outline-offset: 2px; }
+  .bt-help { margin: 0 1ch .25em !important; } .bt-touch { display: none; }
+  @media (hover: none) { .bt-touch { display: block; } .bt-keys { display: none; } .bt-box a { padding: .35em 1ch; } }
+  #bt-log p.hid { visibility: hidden; }
   #boot .bt-in { width: min(78ch, 100%); }
   #boot p { margin: 0; }
   #boot .bt-head { margin-bottom: 1em; }
@@ -446,9 +454,16 @@
 <body>
 <div id="boot" role="status" aria-live="polite" aria-label="Loading the world"><div class="bt-in">
   <p class="bt-head">KSBOOT version 1.0<span class="bt-mem"> &nbsp;(640K lower / 65536K upper memory)</span></p>
-  <div id="bt-log"></div>
-  <p class="bt-bar"><span id="bt-fill"></span><span id="bt-pct">0%</span></p>
-  <p class="bt-skip" id="bt-skip" hidden>press any key or tap to skip</p>
+  <div class="bt-menu">
+    <nav class="bt-box" aria-label="Boot menu"><a href="#" id="bt-go">Kamron Soltani  (portfolio)</a></nav>
+    <p class="bt-help bt-keys">Press enter or click to boot.</p><p class="bt-help bt-touch">Tap to boot.</p>
+    <p class="bt-help">Preloading world ............ <span id="bt-pre">0%</span></p>
+  </div>
+  <div class="bt-run">
+    <div id="bt-log"></div>
+    <p class="bt-bar"><span id="bt-fill"></span><span id="bt-pct">0%</span></p>
+    <p class="bt-skip" id="bt-skip" hidden>press any key or tap to skip</p>
+  </div>
 </div></div>
 <button id="skip" type="button">Skip the 3D: open the About page</button>
 <div id="tv3d" aria-hidden="true"></div>
@@ -550,9 +565,19 @@
     if (title) q.push([title, "big"]); c.querySelectorAll(".title, h1.big").forEach((el) => q.push([el.textContent.trim(), "big"]));
     c.querySelectorAll(".st h2").forEach((el) => q.push([el.textContent.trim(), "h2"]));
     c.querySelectorAll(".sect").forEach((el) => { const tn = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (tn) q.push([tn.textContent.trim(), "h2"]); }); };
-  const render = (html, title) => { if (DRY) return dryTitles(html, title); if ($("#wtitle").tagName === "IMG") $("#wtitle").outerHTML = `<div class="badge3d"><span id="wtitle" class="gold3d"></span></div>`; $("#wtitle").textContent = title; view.classList.remove("swap"); view.innerHTML = html;
-    const T = window.__title3D, bt = T && T(title, "big");
-    if (bt) $("#wtitle").parentNode.outerHTML = `<img id="wtitle" class="t3d bar-t3d" src="${bt.url}" alt="${K.esc(title)}" style="height:${Math.round(bt.h * .5)}px">`;
+  const setBar = (title) => { const wt = $("#wtitle"); if (wt.tagName === "IMG" && wt.alt === title) return; if (wt.tagName === "IMG") wt.outerHTML = `<div class="badge3d"><span id="wtitle" class="gold3d"></span></div>`; $("#wtitle").textContent = title;
+    const T = window.__title3D, bt = T && T(title, "big"); if (bt) $("#wtitle").parentNode.outerHTML = `<img id="wtitle" class="t3d bar-t3d" src="${bt.url}" alt="${K.esc(title)}" style="height:${Math.round(bt.h * .5)}px">`; };
+  const VCACHE = new Map(); let vKey = null;
+  const render = (html, title) => { if (DRY) return dryTitles(html, title);
+    const key = title + "\u0001" + html;
+    if (vKey === key && view.firstChild) { setBar(title); view.scrollTop = 0; win.classList.add("on"); return; } // same page again: nothing to rebuild
+    if (vKey && view.firstChild) { const fr = document.createDocumentFragment(); while (view.firstChild) fr.appendChild(view.firstChild); fr.querySelectorAll("video").forEach((v) => v.pause());
+      VCACHE.delete(vKey); VCACHE.set(vKey, fr); if (VCACHE.size > 10) VCACHE.delete(VCACHE.keys().next().value); }
+    vKey = key; setBar(title);
+    if (VCACHE.has(key)) { const fr = VCACHE.get(key); VCACHE.delete(key); view.classList.remove("swap"); view.appendChild(fr); view.querySelectorAll("video[autoplay]").forEach((v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+      view.scrollTop = 0; void view.offsetWidth; view.classList.add("swap"); win.classList.add("on"); return; }
+    view.classList.remove("swap"); view.innerHTML = html;
+    const T = window.__title3D;
     view.querySelectorAll(".title, h1.big").forEach((el) => { const txt = el.textContent.trim(), t = T && T(txt, "big"); if (t) { el.classList.add("t3d-wrap"); el.innerHTML = `<img class="t3d" src="${t.url}" alt="${K.esc(txt)}" style="height:${Math.round(t.h * (el.tagName === "H1" ? .95 : .78))}px">`; } else { el.classList.add("badge3d"); el.innerHTML = `<span class="gold3d">${el.innerHTML}</span>`; } });
     view.insertAdjacentHTML("beforeend", `<div class="page-foot">© ${new Date().getFullYear()} Kamron Soltani · <a href="mailto:${K.email}">email me</a> · <a href="${K.linkedin}" target="_blank" rel="noopener">linkedin</a> · best viewed at 1024×768 or higher</div>`);
     view.querySelectorAll(".st h2").forEach((el) => { const txt = el.textContent.trim(), t = T && T(txt, "h2"); if (t) { el.classList.add("t3d-wrap"); el.innerHTML = `<img class="t3d h2-t3d" data-k="h2" src="${t.url}" alt="${K.esc(txt)}" style="height:${Math.round(t.h * .62)}px">`; } });
@@ -740,7 +765,7 @@
   const GLR = (() => { try { const gl = renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); return e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ""; } catch (_) { return ""; } })();
   const SOFTGL = /swiftshader|llvmpipe|software|basic render/i.test(GLR); // browser drawing 3D without the graphics card
   const WEAK = SOFTGL || (navigator.hardwareConcurrency || 8) <= 4;
-  renderer.shadowMap.enabled = !MOBILE && !SOFTGL; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; let shadowTick = 0; const afterIntro = (fn, d = 0) => { const t = () => (window.__introDone ? setTimeout(fn, d) : setTimeout(t, 250)); t(); }; 
+  renderer.shadowMap.enabled = !MOBILE && !SOFTGL; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; let shadowTick = 0; const afterIntro = (fn, d = 0) => { const t = () => (window.__introDone ? setTimeout(fn, window.__booted ? d : Math.min(d, 300)) : setTimeout(t, 100)); t(); }; 
   const DPR = window.devicePixelRatio || 1, MAXPR = Math.min(MOBILE ? 1.5 : 1.25, DPR);
   // a pixel budget: a 4K or ultrawide screen shouldn't have to shade 10+ million pixels a frame
   const PXB = SOFTGL ? .45e6 : MOBILE ? 1.5e6 : WEAK ? 1.6e6 : 2.6e6;
@@ -1544,7 +1569,7 @@
   drift(0); camera.position.copy(dPos); orbit.target.copy(dTar);
   document.getElementById("home").addEventListener("click", () => goHome());
   document.getElementById("skip").addEventListener("click", () => { const b = document.querySelector('#dock [data-go="about"]'); if (b) b.click(); });
-  function goHome() { if (typeof setSound === "function") setSound(null); FOCUS = null; userT = -1e9; win.classList.remove("on"); mark(null); view.querySelectorAll("video").forEach((v) => v.pause()); FX.name = 1.2; }
+  function goHome() { if (typeof setSound === "function") setSound(null); FOCUS = null; userT = -1e9; win.classList.remove("on"); mark(null); view.querySelectorAll("video").forEach((v) => v.pause()); if (!(FX.name > 0)) FX.name = 1.2; }
   let focusKey = null; const focusDir = new THREE.Vector3();
   const focusPose = (key) => { const M = MON[key]; if (!M) return false;
     // TVs: straight on, at screen height, the picture centred and filling the frame
@@ -1651,7 +1676,7 @@
     { const now = performance.now(), raw = now - perf.lastF; perf.lastF = now; perf.bank += Math.min(raw, 100);
       const open = win.classList.contains("on"), cover = open && innerWidth <= 820;
       if (cover && !FX.dive) { perf.bank = 0; return; }
-      const target = 1000 / (open ? Math.min(30, perf.fps) : perf.fps); if (perf.bank < target - 1.5) return; perf.bank = Math.max(0, Math.min(perf.bank - target, target)); }
+      if (!open) perf.openAt = 0; else if (!perf.openAt) perf.openAt = now; const target = 1000 / (open ? Math.min(now - perf.openAt > 1600 ? 15 : 30, perf.fps) : perf.fps); if (perf.bank < target - 1.5) return; perf.bank = Math.max(0, Math.min(perf.bank - target, target)); }
     const rdt = clock.getDelta(); const dt = Math.min(.05, rdt) * (RMQ.matches ? .25 : 1); el += dt; U.time.value = el;
     if (!sharp) { const k = Math.min(1, (performance.now() - t0) / 2400), np = .05 + Math.pow(k, 2.2) * (MAXPR - .05); if (np - pr > .04 || k >= 1) { pr = k >= 1 ? MAXPR : np; renderer.setPixelRatio(pr); size(); } if (k >= 1) sharp = true; }
     else if (!win.classList.contains("on")) { perf.acc += Math.min(rdt, .5); perf.n++; if (perf.acc > 2) { const avg = perf.acc / perf.n, want = 1 / perf.fps; perf.acc = 0; perf.n = 0; perf.cool = Math.max(0, perf.cool - 1);
@@ -1747,18 +1772,24 @@
     const paint = (x) => { const tag = x.state === "ok" ? '<span class="ok">  OK  </span>' : x.state === "skip" ? '<span class="skip"> SKIP </span>' : `<span class="run"> ${SPIN[spinI % SPIN.length]} </span>`;
       x.p.innerHTML = `[${tag}] ${x.label}${x.note ? ' <span class="dim">' + x.note + "</span>" : ""}`; };
     const L = (label) => { const x = { p: document.createElement("p"), label, state: "run", note: "" }; x.set = (st, note = x.note) => { x.state = st; x.note = note; paint(x); }; log.appendChild(x.p); lines.push(x); paint(x); return x; };
-    let prog = 0; const setProg = (v) => { prog = Math.max(prog, Math.min(1, v)); fill.style.setProperty("--p", (prog * 100).toFixed(1) + "%"); pctEl.textContent = Math.round(prog * 100) + "%"; };
+    const preEl = $("#bt-pre"); let prog = 0; const setProg = (v) => { prog = Math.max(prog, Math.min(1, v)); fill.style.setProperty("--p", (prog * 100).toFixed(1) + "%"); pctEl.textContent = Math.round(prog * 100) + "%"; preEl.textContent = prog >= 1 ? "OK" : Math.round(prog * 100) + "%"; };
+    // the front door: everything below starts loading immediately; pressing enter just shows the log
+    let entered = false, enterAt = 0; const goBtn = $("#bt-go");
+    const enter = (e) => { if (e) e.preventDefault(); if (entered) return; entered = true; enterAt = performance.now(); log.querySelectorAll("p").forEach((p, i) => { p.classList.add("hid"); setTimeout(() => p.classList.remove("hid"), 55 * i); }); bootEl.classList.add("run");
+      setTimeout(() => { if (window.__booted) return; skipEl.hidden = false; addEventListener("keydown", skip, { once: true }); bootEl.addEventListener("pointerdown", skip, { once: true }); }, 7000); };
+    goBtn.addEventListener("click", enter); bootEl.addEventListener("click", (e) => { if (!entered) enter(e); });
+    addEventListener("keydown", (e) => { if (!entered && (e.key === "Enter" || e.key === " ") && !e.metaKey && !e.ctrlKey) enter(e); });
+    try { goBtn.focus({ preventScroll: true }); } catch (_) {}
     const spinT = setInterval(() => { spinI++; lines.forEach((x) => x.state === "run" && paint(x)); }, 110);
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const until = async (fn, max, each) => { const t = performance.now(); while (!fn() && performance.now() - t < max) { if (each) each(); await sleep(80); } return fn(); };
     let skipped = false; const skip = () => { skipped = true; };
-    setTimeout(() => { if (window.__booted) return; skipEl.hidden = false; addEventListener("keydown", skip, { once: true }); bootEl.addEventListener("pointerdown", skip, { once: true }); }, 9000);
     const gpu = ((GLR.match(/(Apple [^,)]*|NVIDIA [^,(]*|GeForce [^,(]*|Radeon [^,(]*|AMD [^,(]*|Intel[^,(]*|Mali[^,(]*|Adreno[^,(]*|SwiftShader)/i) || [""])[0]).replace(/\s+/g, " ").trim();
     (async () => {
       L("Started WebGL renderer").set("ok", (renderer.capabilities.isWebGL2 ? "WebGL2" : "WebGL") + (gpu ? " · " + gpu : "")); setProg(.04); await sleep(70);
       L("Mounted /content").set("ok", `${K.projects.length} projects · ${K.film.length} film rolls · ${K.hobbies.length} hobbies`); setProg(.07); await sleep(70);
       const c = L("Fetching models, photos and fonts");
-      await until(() => skipped || (performance.now() - T0 > 3800 && LD.total > 0 && LD.done >= LD.total && performance.now() - LD.lastChange > 600), 20000,
+      await until(() => skipped || (performance.now() - T0 > 1200 && LD.total > 0 && LD.done >= LD.total && performance.now() - LD.lastChange > 500), 20000,
         () => { c.note = LD.total ? `${LD.done}/${LD.total}` : ""; paint(c); setProg(.07 + .5 * (LD.total ? LD.done / LD.total : 0)); });
       c.set(skipped ? "skip" : "ok", `${LD.done}/${LD.total}`); setProg(.57);
       const d = L("Building chrome signs"); await until(() => skipped || FONT3D, 6000); d.set(FONT3D ? "ok" : "skip", ""); setProg(.6);
@@ -1774,11 +1805,11 @@
         if (renderer.initTexture) { const seen = new Set(); scene.traverse((o) => { if (!o.material) return; [].concat(o.material).forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isVideoTexture && v.image && !seen.has(v)) { seen.add(v); try { renderer.initTexture(v); nt++; } catch (_) {} } } }); }); }
         g.set("ok", `${renderer.info.programs ? renderer.info.programs.length : "?"} programs · ${nt} textures`); }
       else g.set("skip");
-      setProg(1); await sleep(160);
-      L("Reached target world").set("ok"); await sleep(320);
+      setProg(1); L("Reached target world").set("ok");
+      await until(() => entered, 1e9); await sleep(Math.max(250, 55 * log.children.length + 220 - (performance.now() - enterAt)));
       clearInterval(spinT); window.__booted = true; window.__bootAt = performance.now(); bootEl.classList.add("gone"); dispatchEvent(new Event("ks-booted"));
       setTimeout(() => bootEl.remove(), 800);
-    })().catch(() => { clearInterval(spinT); window.__booted = true; window.__bootAt = performance.now(); bootEl.classList.add("gone"); dispatchEvent(new Event("ks-booted")); });
+    })().catch(() => { clearInterval(spinT); bootEl.classList.add("run"); window.__booted = true; window.__bootAt = performance.now(); bootEl.classList.add("gone"); dispatchEvent(new Event("ks-booted")); });
   }
   if (SOFTGL) setTimeout(() => toast("tip: turn on hardware acceleration in your browser settings for a much smoother world", 9000), 4500);
 
@@ -1910,6 +1941,6 @@
   };
 })();
 </script>
-<script>setTimeout(() => { if (!window.__booted) { const b = document.getElementById("boot"); if (b) b.classList.add("gone"); window.__booted = true; window.__bootAt = performance.now(); dispatchEvent(new Event("ks-booted")); } }, 32000);</script>
+<script>setTimeout(function fs() { if (!document.querySelector("#boot.run")) return setTimeout(fs, 2000); if (!window.__booted) { const b = document.getElementById("boot"); if (b) b.classList.add("gone"); window.__booted = true; window.__bootAt = performance.now(); dispatchEvent(new Event("ks-booted")); } }, 32000);</script>
 </body>
 </html>
