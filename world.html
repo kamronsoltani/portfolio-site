@@ -370,7 +370,7 @@
   #dock .nm, #dock .wx, #dock .eggs { display: none !important; }
   #dock .in button { min-height: 48px; padding: 0 6px !important; font: bold 14px Verdana, Tahoma, Geneva, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; text-shadow: 0 1px 2px #000 !important; border: 1px solid rgba(255,255,255,.55) !important; border-radius: 14px !important; animation: none !important; transform: none !important;
     background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.07) 50%, rgba(0,0,0,.25) 51%, rgba(255,255,255,.1)), linear-gradient(115deg, rgba(120,100,160,.55), rgba(60,60,100,.55) 50%, rgba(140,100,170,.55)) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(0,0,0,.5) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(0,0,0,.5) !important; }
   @media (hover: hover) { #dock .in button:hover { color: #ffd76a !important; border-color: rgba(255,215,106,.9) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 18px rgba(255,200,90,.35) !important; } }
   #dock .in button:active, #dock .in button.on { color: #ffd76a !important; border-color: rgba(255,215,106,.9) !important; }
   body:has(#tvmodal.on) #dock { display: none !important; }
@@ -480,11 +480,12 @@
      is fetched quietly in the background (and kept by the service worker), most-likely-first */
   const WARMED = new Set(), WQ = [[], [], []]; let warming = 0;
   const idle = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60));
-  const pump = () => { while (warming < (document.hidden ? 2 : 5)) { const pi = WQ.findIndex((x) => x.length); if (pi < 0) return; const u = WQ[pi].shift(); QP.delete(u); warming++;
+  const pump = () => { while (warming < (document.hidden ? 1 : 3)) { const pi = WQ.findIndex((x) => x.length); if (pi < 0) return; const u = WQ[pi].shift(); QP.delete(u); warming++;
       const done = () => { warming--; WQ[0].length ? pump() : idle(pump); };
       if (pi === 0) { const im = new Image(); im.decoding = "async"; im.onload = im.onerror = done; im.src = u; }
       else fetch(u, { mode: "no-cors", credentials: "omit" }).then((r) => r.blob()).catch(() => {}).finally(done); } };
-  const QP = new Map(); const warm = (url, pri = 2) => { if (!url) return; if (WARMED.has(url)) { const was = QP.get(url); if (was != null && pri < was) { const q = WQ[was], j = q.indexOf(url); if (j >= 0) { q.splice(j, 1); WQ[pri].push(url); QP.set(url, pri); pump(); } } return; } WARMED.add(url); QP.set(url, pri); WQ[pri].push(url); pump(); };
+  const NETC = navigator.connection || {}, SLOWNET = !!NETC.saveData || /(^|-)2g|3g/.test(NETC.effectiveType || "");
+  const QP = new Map(); const warm = (url, pri = 2) => { if (!url || (pri === 2 && SLOWNET)) return; if (WARMED.has(url)) { const was = QP.get(url); if (was != null && pri < was) { const q = WQ[was], j = q.indexOf(url); if (j >= 0) { q.splice(j, 1); WQ[pri].push(url); QP.set(url, pri); pump(); } } return; } WARMED.add(url); QP.set(url, pri); WQ[pri].push(url); pump(); };
   const STAGE = 1000;
   const bg = (p) => `background:#0b0a12 url('${K.tiny(p)}') center/cover no-repeat`;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -494,8 +495,8 @@
     K.projects.forEach((p) => warm(K.img(p.img, 640), 1)); K.film.forEach((a) => warm(K.img(a.cover, 640), 1)); K.hobbies.forEach((h) => warm(K.img(h.photos[0], 640), 1));
     K.projects.forEach((p) => warm(K.img(hero(p), 1400), 2)); K.film.forEach((a) => a.photos.slice(0, 3).forEach((x) => warm(K.img(x, STAGE), 2))); K.hobbies.forEach((h) => warm(K.img(h.photos[0], 1400), 2));
     K.projects.forEach((p) => { const F = P[p.id]; F && F.gallery.forEach((m) => m.type === "img" && warm(K.img(m.src, 720), 2)); });
-    K.film.forEach((a) => a.photos.forEach((x) => warm(K.img(x, 160), 2))); K.film.forEach((a) => a.photos.slice(3).forEach((x) => warm(K.img(x, STAGE), 2)));
-    K.hobbies.forEach((h) => h.photos.forEach((x) => warm(K.img(x, 1400), 2))); K.resume.forEach((r) => r.photos && r.photos.forEach(([x]) => warm(K.img(x, 300), 2)));
+    K.film.forEach((a) => a.photos.forEach((x) => warm(K.img(x, 160), 2)));
+    K.resume.forEach((r) => r.photos && r.photos.forEach(([x]) => warm(K.img(x, 300), 2)));
   }; setTimeout(() => { if (!window.THREE) window.__warmPhotos(); }, 3000);
   const TZ = "America/Los_Angeles", BEAM = { lit: false };
   const MEDIA = { "tuhh-soft-robotics": "TUHH-Soft-Robotics/twin-compressed.gif", "cal-aerospace-sae": "Cal%20Aero%20SAE/planeflying.gif" };
@@ -706,11 +707,19 @@
   const MOBILE = matchMedia("(pointer: coarse)").matches || innerWidth < 820; window.__ksMobile = MOBILE;
   const cv = $("#world"), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "high-performance" }); renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = !MOBILE; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; let shadowTick = 0; const afterIntro = (fn, d = 0) => { const t = () => (window.__introDone ? setTimeout(fn, d) : setTimeout(t, 250)); t(); }; 
-  const DPR = window.devicePixelRatio || 1, MAXPR = Math.min(MOBILE ? 1.5 : 1.25, DPR); let QPR = MAXPR; const MINPR = Math.min(1, MAXPR);
+  /* ---- performance: what are we running on? ---- */
+  const GLR = (() => { try { const gl = renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); return e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ""; } catch (_) { return ""; } })();
+  const SOFTGL = /swiftshader|llvmpipe|software|basic render/i.test(GLR); // browser drawing 3D without the graphics card
+  const WEAK = SOFTGL || (navigator.hardwareConcurrency || 8) <= 4;
+  renderer.shadowMap.enabled = !MOBILE && !SOFTGL; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; let shadowTick = 0; const afterIntro = (fn, d = 0) => { const t = () => (window.__introDone ? setTimeout(fn, d) : setTimeout(t, 250)); t(); }; 
+  const DPR = window.devicePixelRatio || 1, MAXPR = Math.min(MOBILE ? 1.5 : 1.25, DPR);
+  // a pixel budget: a 4K or ultrawide screen shouldn't have to shade 10+ million pixels a frame
+  const PXB = SOFTGL ? .45e6 : MOBILE ? 1.5e6 : WEAK ? 1.6e6 : 2.6e6;
+  const capPR = () => Math.max(.5, Math.min(MAXPR, Math.sqrt(PXB / Math.max(1, innerWidth * innerHeight))));
+  let CAP = capPR(), QPR = CAP, MINPR = Math.max(.5, CAP * .6);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, .5, 6000);
   const size = () => { const W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); };
-  size(); addEventListener("resize", size);
+  size(); addEventListener("resize", () => { CAP = capPR(); MINPR = Math.max(.5, CAP * .6); if (QPR > CAP) { QPR = CAP; renderer.setPixelRatio(QPR); } size(); });
   const U = { time: { value: 0 } };
 
   /* --- palettes (vibrant) and weather scenes --- */
@@ -786,7 +795,7 @@
   const sun = new THREE.DirectionalLight(0xffffff, 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -240, right: 240, top: 240, bottom: -240, near: 10, far: 1000 }); sun.shadow.bias = -.0006; scene.add(sun, sun.target);
   const sunLight = new THREE.PointLight(0xffffff, 0, 10); scene.add(sunLight);
   const fill = new THREE.DirectionalLight(0xffffff, .4); fill.position.set(0, 1, 0); scene.add(fill, fill.target);
-  if (THREE.Lensflare) { const lf = new THREE.Lensflare(); lf.addElement(new THREE.LensflareElement(flareTex("rgba(255,255,255,1)", "rgba(255,230,170,.55)"), 460, 0));
+  let FLARE = null; if (THREE.Lensflare) { const lf = new THREE.Lensflare(); FLARE = lf; lf.addElement(new THREE.LensflareElement(flareTex("rgba(255,255,255,1)", "rgba(255,230,170,.55)"), 460, 0));
     [[60, .25, "rgba(120,200,255,.5)", 1], [90, .45, "rgba(255,160,90,.45)", 0], [140, .7, "rgba(160,255,200,.35)", 1], [70, .95, "rgba(255,120,200,.35)", 0], [240, 1.1, "rgba(255,255,255,.25)", 1]].forEach(([s, d, c, r]) => lf.addElement(new THREE.LensflareElement(flareTex(c, c, r), s, d)));
     sunLight.add(lf); }
 
@@ -1236,7 +1245,7 @@
       if (MOBILE) { if (tvModal.cur === tv) tvModal.load(); return; }
       if (!css) return; const gen = ++tv.gen;
       ifr.onload = () => { try { ifr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: key, channel: "widget" }), "*"); } catch (_) {} ytCmd(ifr, "addEventListener", ["onStateChange"]); ytCmd(ifr, "addEventListener", ["onError"]); if (soundKey === key) { ytCmd(ifr, "unMute"); ytCmd(ifr, "setVolume", [80]); } };
-      ifr.src = `https://www.youtube-nocookie.com/embed/${info.videoId}?autoplay=1&mute=1&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      tv.playing = null; ifr.src = `https://www.youtube-nocookie.com/embed/${info.videoId}?autoplay=1&mute=1&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
       css.visible = true;
       // a stale or dead stream never starts: hop to another channel (twice at most), then just show whatever YouTube shows
       setTimeout(() => { if (gen !== tv.gen || tv.live) return; if (tv.stalls++ < 2) tv.tune(tries + 1); else tv.reveal(); }, 12000); };
@@ -1244,6 +1253,11 @@
     const key = `tv${i}`; tv.key = key; tv.ifr = ifr; MON[key] = { g, label: "LIVE TV", key, sz: 0, base: sc, hover: 0, labelMesh: null, noLabel: true, tv };
     g.traverse((m) => { if (m.isMesh) clickable(m, key); });
     setTimeout(() => tv.tune(), i * 300); tvs.push(tv); });
+  { const fr = new THREE.Frustum(), pm = new THREE.Matrix4();
+    const tvWatch = () => { if (!cssR) return; pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(pm); const cover = win.classList.contains("on") && innerWidth <= 820;
+      tvs.forEach((tv) => { if (!tv.css || !tv.id) return; const see = !document.hidden && !cover && tv.g.visible && fr.containsPoint(tv.g.position);
+        if (!see && !tv.live) return; if (see === tv.playing) return; tv.playing = see; ytCmd(tv.ifr, see ? "playVideo" : "pauseVideo"); }); };
+    setInterval(tvWatch, 1200); document.addEventListener("visibilitychange", tvWatch); }
   // YouTube tells us when a TV is really playing -> swap the poster for the live picture
   addEventListener("message", (e) => { if (!/youtube(-nocookie)?\.com$/.test((e.origin || "").replace(/^https?:\/\//, ""))) return; let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (_) { return; } if (!d) return;
     const tv = tvs.find((t) => t.ifr.contentWindow === e.source); if (!tv) return;
@@ -1507,7 +1521,7 @@
     // TVs: straight on, at screen height, the picture centred and filling the frame
     if (M.tv) { const tv = M.tv, sc = tv.g.scale.x, vh = Math.tan(camera.fov * Math.PI / 360), hh = vh * camera.aspect, W = (TVW + 16) * sc, H = (TVH + 9) * sc;
       const dist = Math.max(W / 2 / (hh * .82), H / 2 / (vh * .5)); focusDir.set(Math.sin(tv.baseRy), 0, Math.cos(tv.baseRy)); focusKey = key;
-      dTar.set(tv.g.position.x, tv.base, tv.g.position.z); dPos.copy(dTar).addScaledVector(focusDir, dist); return true; } const box = new THREE.Box3().setFromObject(M.g), c = box.getCenter(new THREE.Vector3()), hgt = box.max.y - box.min.y;
+      dTar.set(tv.g.position.x, tv.base, tv.g.position.z); dPos.copy(dTar).addScaledVector(focusDir, dist); return true; } const nowB = performance.now(); if (!M._box || nowB - M._boxT > 500) { M._box = new THREE.Box3().setFromObject(M.g); M._boxT = nowB; } const box = M._box, c = box.getCenter(new THREE.Vector3()), hgt = box.max.y - box.min.y;
     if (focusKey !== key) { focusKey = key; focusDir.set(0, 0, HOME.cam.z).sub(c); focusDir.y = 0; focusDir.normalize(); if (!isFinite(focusDir.x)) focusDir.set(0, 0, 1); }
     const right = new THREE.Vector3().crossVectors(focusDir, new THREE.Vector3(0, 1, 0)).multiplyScalar(-1);
     const sz = box.getSize(new THREE.Vector3()), dist = Math.max(50, Math.max(hgt * 1.45, sz.x * 1.05, sz.z * 1.05)) * (innerWidth / innerHeight < 1.5 ? 1.25 : 1) * Math.max(1, 1.05 / (innerWidth / innerHeight));
@@ -1588,7 +1602,7 @@
     ringFlames.forEach((f) => (f.userData.keep = true)); relink(mergeStatic(ringG, byMat)); }
 
   /* --- main loop --- */
-  const perf = { acc: 0, n: 0 }; let pr = MAXPR; renderer.setPixelRatio(pr); const t0 = performance.now(), clock = new THREE.Clock(); let sharp = true, envWarm = 0;
+  const perf = { acc: 0, n: 0, lastF: performance.now(), bank: 0, cool: 0, good: 0, slow: 0, shadows: true, fps: SOFTGL ? 30 : 60 }; let pr = QPR; renderer.setPixelRatio(pr); const t0 = performance.now(), clock = new THREE.Clock(); let sharp = true, envWarm = 0;
   /* loading screen: everything that loads through three.js (models, textures, the font, draco) is counted;
      once it's all in, shaders are compiled up front so the first seconds don't hitch, then the intro swoop starts */
   const LD = { done: 0, total: 0, ready: false, t0: performance.now(), lastChange: performance.now(), shown: 0 };
@@ -1603,11 +1617,29 @@
     if ((el2 > .7 && (settled || LD.done >= Math.min(LD.total, 6))) || el2 > 3.5) { LD.ready = true; try { renderer.compile(scene, camera); } catch (_) {} updateEnv(); ldBar.style.width = "100%"; ldPct.textContent = "100%";
       setTimeout(() => { loaderEl.classList.add("gone"); if (window.__warmPhotos) setTimeout(window.__warmPhotos, 2500); }, 250); } };
   const RMQ = matchMedia("(prefers-reduced-motion: reduce)"); const lerpK = (k, dt) => (RMQ.matches ? 1 : 1 - Math.exp(-dt * k));
-  const loop = () => { requestAnimationFrame(loop); if (document.hidden) return; const dt = Math.min(.05, clock.getDelta()) * (RMQ.matches ? .25 : 1); el += dt; U.time.value = el;
+  const loop = () => { requestAnimationFrame(loop); if (document.hidden) return;
+    // frame pacing: 60 fps max (a 144/240 Hz monitor doesn't need 2-4x the work), 30 behind an open page, none behind a full-screen one
+    { const now = performance.now(), raw = now - perf.lastF; perf.lastF = now; perf.bank += Math.min(raw, 100);
+      const open = win.classList.contains("on"), cover = open && innerWidth <= 820;
+      if (cover && !FX.dive) { perf.bank = 0; return; }
+      const target = 1000 / (open ? Math.min(30, perf.fps) : perf.fps); if (perf.bank < target - 1.5) return; perf.bank = Math.max(0, Math.min(perf.bank - target, target)); }
+    const rdt = clock.getDelta(); const dt = Math.min(.05, rdt) * (RMQ.matches ? .25 : 1); el += dt; U.time.value = el;
     if (!sharp) { const k = Math.min(1, (performance.now() - t0) / 2400), np = .05 + Math.pow(k, 2.2) * (MAXPR - .05); if (np - pr > .04 || k >= 1) { pr = k >= 1 ? MAXPR : np; renderer.setPixelRatio(pr); size(); } if (k >= 1) sharp = true; }
-    else { perf.acc += dt; perf.n++; if (perf.acc > 3) { const avg = perf.acc / perf.n; perf.acc = 0; perf.n = 0;
-        if (!document.hidden && avg > .05 && QPR > MINPR) { QPR = Math.max(MINPR, QPR - .1); renderer.setPixelRatio(QPR); size(); }
-        else if (avg < .024 && QPR < MAXPR) { QPR = Math.min(MAXPR, QPR + .125); renderer.setPixelRatio(QPR); size(); } } }
+    else if (!win.classList.contains("on")) { perf.acc += Math.min(rdt, .5); perf.n++; if (perf.acc > 2) { const avg = perf.acc / perf.n, want = 1 / perf.fps; perf.acc = 0; perf.n = 0; perf.cool = Math.max(0, perf.cool - 1);
+        // governor: steps down one notch only after two slow readings in a row, steps back up when it's smooth again.
+        // ignores the first seconds (loading, shader warm-up) and throttled stretches (window covered, tab in the background)
+        if (el < 6 || avg > .25) { perf.slow = 0; perf.good = 0; }
+        else if (avg > want * 1.3) { perf.good = 0; if (++perf.slow >= 2) { perf.slow = 0; perf.cool = 4; if (el - (perf.upAt || -99) < 12) perf.locked = true; // it just went up and couldn't hold it: stay put from now on
+          if (QPR > MINPR + .01) { QPR = Math.max(MINPR, QPR - .12); renderer.setPixelRatio(QPR); size(); }
+          else if (perf.shadows && renderer.shadowMap.enabled) perf.shadows = false; // shadows hold still (last frame of them stays)
+          else if (FLARE && FLARE.visible) FLARE.visible = false;
+          else if (perf.fps > 30) perf.fps = 30; } }
+        else if (avg < want * 1.1) { perf.slow = 0; if (!perf.cool && !perf.locked && ++perf.good >= 4) { perf.good = 0; perf.cool = 4; perf.upAt = el;
+          if (perf.fps < 60 && !SOFTGL) perf.fps = 60;
+          else if (FLARE && !FLARE.visible) FLARE.visible = true;
+          else if (!perf.shadows && renderer.shadowMap.enabled) perf.shadows = true;
+          else if (QPR < CAP - .01) { QPR = Math.min(CAP, QPR + .06); renderer.setPixelRatio(QPR); size(); } } }
+        else perf.slow = 0; } }
 
     const idle = performance.now() - userT > 5000;
     ldTick();
@@ -1676,8 +1708,9 @@
     // night
     const lit = S.night || S.pal === "sunset" || S.pal === "storm"; beams.forEach((b) => { b.m.rotation.z = Math.sin(el * b.sp + b.ph) * .45; b.m.rotation.x = Math.cos(el * b.sp * .7 + b.ph) * .15; b.m.material.opacity = lit ? (S.night ? .09 : .05) : 0; });
     kingsBeam.material.opacity = (BEAM.lit || performance.now() < beamUntil) ? .45 + Math.sin(el * 6) * .15 : 0;
-    extraTick(dt); if ((shadowTick = (shadowTick + 1) % 2) === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); if (cssR) cssR.render(cssScene, camera); };
+    extraTick(dt); if (perf.shadows && (shadowTick = (shadowTick + 1) % 3) === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); if (cssR) cssR.render(cssScene, camera); };
   loop();
+  if (SOFTGL) setTimeout(() => toast("tip: turn on hardware acceleration in your browser settings for a much smoother world", 9000), 4500);
 
   /* ---- first visit: a few quiet pointers, one at a time; the ? button plays them again ---- */
   { const hint = $(".hint"), txt = hint.querySelector(".pill span"), KEY = "ks-hints-1"; let run = 0, tmr = null;
