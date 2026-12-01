@@ -298,7 +298,7 @@
   .st strong, .prose strong, .job h3, .tile b { text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.75), 0 0 14px rgba(255,255,255,.35) !important; }
   #view a { text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 10px rgba(255,200,90,.45) !important; }
   img.t3d { filter: drop-shadow(0 6px 7px rgba(0,0,0,.7)) drop-shadow(0 0 12px rgba(255,215,130,.38)) !important; }
-  img.t3d:hover { filter: drop-shadow(0 8px 10px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(255,110,90,.5)) !important; }
+  img.t3d:hover { filter: hue-rotate(-38deg) saturate(1.5) brightness(1.08) drop-shadow(0 8px 10px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(255,110,90,.5)) !important; }
   :root { --irid-a: linear-gradient(115deg, rgba(255,154,213,.32) 0%, rgba(255,227,154,.28) 17%, rgba(157,255,216,.28) 34%, rgba(143,216,255,.3) 51%, rgba(195,166,255,.32) 68%, rgba(255,154,213,.32) 85%, rgba(255,227,154,.28) 100%); }
   .key, #win .bar .x, #dock button {
     background: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(230,232,240,.16) 46%, rgba(170,174,190,.1) 52%, rgba(255,255,255,.22) 100%), var(--irid-a), rgba(120,124,140,.28) !important;
@@ -520,7 +520,7 @@
       if (pi === 0) { const im = new Image(); im.decoding = "async"; im.onload = im.onerror = done; im.src = u; }
       else fetch(u, { mode: "no-cors", credentials: "omit" }).then((r) => r.blob()).catch(() => {}).finally(done); } };
   const NETC = navigator.connection || {}, SLOWNET = !!NETC.saveData || /(^|-)2g|3g/.test(NETC.effectiveType || "");
-  const QP = new Map(); const warm = (url, pri = 2) => { if (!url || DRY || (pri === 2 && SLOWNET)) return; if (WARMED.has(url)) { const was = QP.get(url); if (was != null && pri < was) { const q = WQ[was], j = q.indexOf(url); if (j >= 0) { q.splice(j, 1); WQ[pri].push(url); QP.set(url, pri); pump(); } } return; } WARMED.add(url); QP.set(url, pri); WQ[pri].push(url); pump(); };
+  const QP = new Map(); const warm = (url, pri = 2) => { if (!url || DRY || PREBUILD || (pri === 2 && SLOWNET)) return; if (WARMED.has(url)) { const was = QP.get(url); if (was != null && pri < was) { const q = WQ[was], j = q.indexOf(url); if (j >= 0) { q.splice(j, 1); WQ[pri].push(url); QP.set(url, pri); pump(); } } return; } WARMED.add(url); QP.set(url, pri); WQ[pri].push(url); pump(); };
   const STAGE = 1000;
   const bg = (p) => `background:#0b0a12 url('${K.tiny(p)}') center/cover no-repeat`;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -568,23 +568,32 @@
   const setBar = (title) => { const wt = $("#wtitle"); if (wt.tagName === "IMG" && wt.alt === title) return; if (wt.tagName === "IMG") wt.outerHTML = `<div class="badge3d"><span id="wtitle" class="gold3d"></span></div>`; $("#wtitle").textContent = title;
     const T = window.__title3D, bt = T && T(title, "big"); if (bt) $("#wtitle").parentNode.outerHTML = `<img id="wtitle" class="t3d bar-t3d" src="${bt.url}" alt="${K.esc(title)}" style="height:${Math.round(bt.h * .5)}px">`; };
   const VCACHE = new Map(); let vKey = null;
+  // build a page's DOM off-screen: chrome titles swapped in, footer added (the boot pre-builds the main pages with this)
+  const buildPage = (html) => { const V = document.createElement("div"); V.innerHTML = html; const T = window.__title3D;
+    V.querySelectorAll(".title, h1.big").forEach((el) => { const txt = el.textContent.trim(), t = T && T(txt, "big"); if (t) { el.classList.add("t3d-wrap"); el.innerHTML = `<img class="t3d" decoding="sync" src="${t.url}" alt="${K.esc(txt)}" style="height:${Math.round(t.h * (el.tagName === "H1" ? .95 : .78))}px">`; } else { el.classList.add("badge3d"); el.innerHTML = `<span class="gold3d">${el.innerHTML}</span>`; } });
+    V.insertAdjacentHTML("beforeend", `<div class="page-foot">© ${new Date().getFullYear()} Kamron Soltani · <a href="mailto:${K.email}">email me</a> · <a href="${K.linkedin}" target="_blank" rel="noopener">linkedin</a> · best viewed at 1024×768 or higher</div>`);
+    V.querySelectorAll(".st h2").forEach((el) => { const txt = el.textContent.trim(), t = T && T(txt, "h2"); if (t) { el.classList.add("t3d-wrap"); el.innerHTML = `<img class="t3d h2-t3d" decoding="sync" data-k="h2" src="${t.url}" alt="${K.esc(txt)}" style="height:${Math.round(t.h * .62)}px">`; } });
+    V.querySelectorAll(".sect").forEach((el) => { const tn = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!tn || !T) return; const txt = tn.textContent.trim(), t = T(txt, "h2"); if (!t) return;
+      const im = document.createElement("img"); im.className = "t3d h2-t3d"; im.decoding = "sync"; im.dataset.k = "h2"; im.src = t.url; im.alt = txt; im.style.height = Math.round(t.h * .5) + "px"; el.replaceChild(im, tn); el.classList.add("sect3d"); });
+    V.querySelectorAll(".t3d-wrap, .sect3d").forEach((el, k) => (el.style.animationDelay = `${-(k * 1.7) % 7}s`));
+    const fr = document.createDocumentFragment(); while (V.firstChild) fr.appendChild(V.firstChild); return fr; };
+  let PREBUILD = null; // an array while the boot pre-builds pages (collects their photos to decode)
   const render = (html, title) => { if (DRY) return dryTitles(html, title);
     const key = title + "\u0001" + html;
+    if (PREBUILD) { if (!VCACHE.has(key)) { const fr = buildPage(html); VCACHE.set(key, fr); PREBUILD.push(fr); } return; }
     if (vKey === key && view.firstChild) { setBar(title); view.scrollTop = 0; win.classList.add("on"); return; } // same page again: nothing to rebuild
     if (vKey && view.firstChild) { const fr = document.createDocumentFragment(); while (view.firstChild) fr.appendChild(view.firstChild); fr.querySelectorAll("video").forEach((v) => v.pause());
-      VCACHE.delete(vKey); VCACHE.set(vKey, fr); if (VCACHE.size > 10) VCACHE.delete(VCACHE.keys().next().value); }
+      VCACHE.delete(vKey); VCACHE.set(vKey, fr); if (VCACHE.size > 48) VCACHE.delete(VCACHE.keys().next().value); }
     vKey = key; setBar(title);
-    if (VCACHE.has(key)) { const fr = VCACHE.get(key); VCACHE.delete(key); view.classList.remove("swap"); view.appendChild(fr); view.querySelectorAll("video[autoplay]").forEach((v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
-      view.scrollTop = 0; void view.offsetWidth; view.classList.add("swap"); win.classList.add("on"); return; }
-    view.classList.remove("swap"); view.innerHTML = html;
-    const T = window.__title3D;
-    view.querySelectorAll(".title, h1.big").forEach((el) => { const txt = el.textContent.trim(), t = T && T(txt, "big"); if (t) { el.classList.add("t3d-wrap"); el.innerHTML = `<img class="t3d" src="${t.url}" alt="${K.esc(txt)}" style="height:${Math.round(t.h * (el.tagName === "H1" ? .95 : .78))}px">`; } else { el.classList.add("badge3d"); el.innerHTML = `<span class="gold3d">${el.innerHTML}</span>`; } });
-    view.insertAdjacentHTML("beforeend", `<div class="page-foot">© ${new Date().getFullYear()} Kamron Soltani · <a href="mailto:${K.email}">email me</a> · <a href="${K.linkedin}" target="_blank" rel="noopener">linkedin</a> · best viewed at 1024×768 or higher</div>`);
-    view.querySelectorAll(".st h2").forEach((el) => { const txt = el.textContent.trim(), t = T && T(txt, "h2"); if (t) { el.classList.add("t3d-wrap"); el.innerHTML = `<img class="t3d h2-t3d" data-k="h2" src="${t.url}" alt="${K.esc(txt)}" style="height:${Math.round(t.h * .62)}px">`; } });
-    view.querySelectorAll(".sect").forEach((el) => { const tn = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!tn || !T) return; const txt = tn.textContent.trim(), t = T(txt, "h2"); if (!t) return;
-      const im = document.createElement("img"); im.className = "t3d h2-t3d"; im.dataset.k = "h2"; im.src = t.url; im.alt = txt; im.style.height = Math.round(t.h * .5) + "px"; el.replaceChild(im, tn); el.classList.add("sect3d"); });
-    view.querySelectorAll(".t3d-wrap, .sect3d").forEach((el, k) => (el.style.animationDelay = `${-(k * 1.7) % 7}s`)); view.scrollTop = 0; void view.offsetWidth; view.classList.add("swap"); win.classList.add("on"); };
-  view.addEventListener("pointerover", (e) => { const im = e.target.closest && e.target.closest("img.t3d"); if (!im || !window.__title3D) return; if (!im.dataset.gold) im.dataset.gold = im.src; const h = window.__title3D(im.alt, im.dataset.k || "big", true); if (h) im.src = h.url; });
+    const fr = VCACHE.get(key) || buildPage(html); VCACHE.delete(key);
+    view.classList.remove("swap"); view.textContent = ""; view.appendChild(fr); view.querySelectorAll("video[autoplay]").forEach((v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+    view.scrollTop = 0; void view.offsetWidth; view.classList.add("swap"); win.classList.add("on"); };
+  window.__prebuild = () => { PREBUILD = []; const go1 = (f) => { try { f(); } catch (_) {} };
+    ["about", "projects", "resume", "hobbies", "contact", "film"].forEach((k) => go1(() => VIEWS[k]())); K.projects.forEach((p, i) => go1(() => VIEWS.project(i)));
+    const frs = PREBUILD; PREBUILD = null; const imgs = [];
+    frs.forEach((fr) => fr.querySelectorAll("img").forEach((im) => { if (/^data:|^blob:/.test(im.src) || im.closest(".st-fig")) return; im.loading = "eager"; imgs.push(im); })); // tiles, heroes, portraits: fetched + decoded now
+    return { pages: frs.length, imgs }; };
+  if (0) view.addEventListener("pointerover", (e) => { const im = e.target.closest && e.target.closest("img.t3d"); if (!im || !window.__title3D) return; if (!im.dataset.gold) im.dataset.gold = im.src; const h = window.__title3D(im.alt, im.dataset.k || "big", true); if (h) im.src = h.url; });
   view.addEventListener("pointerout", (e) => { const im = e.target.closest && e.target.closest("img.t3d"); if (im && im.dataset.gold) im.src = im.dataset.gold; });
   /* photo frames behave like the homepage screens: they lean toward the cursor */
   view.addEventListener("pointermove", (e) => { const f = e.target.closest && e.target.closest(".st-fig, .pd-hero, .tile"); if (!f) return; const r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
@@ -1676,7 +1685,8 @@
     { const now = performance.now(), raw = now - perf.lastF; perf.lastF = now; perf.bank += Math.min(raw, 100);
       const open = win.classList.contains("on"), cover = open && innerWidth <= 820;
       if (cover && !FX.dive) { perf.bank = 0; return; }
-      if (!open) perf.openAt = 0; else if (!perf.openAt) perf.openAt = now; const target = 1000 / (open ? Math.min(now - perf.openAt > 1600 ? 15 : 30, perf.fps) : perf.fps); if (perf.bank < target - 1.5) return; perf.bank = Math.max(0, Math.min(perf.bank - target, target)); }
+      if (!open) perf.openAt = 0; else if (!perf.openAt) perf.openAt = now;
+      if (open && now - perf.openAt > 1500 && !(now - userT < 1200) && !FX.dive) { perf.bank = 0; return; } const target = 1000 / (open ? Math.min(now - perf.openAt > 1600 ? 15 : 30, perf.fps) : perf.fps); if (perf.bank < target - 1.5) return; perf.bank = Math.max(0, Math.min(perf.bank - target, target)); }
     const rdt = clock.getDelta(); const dt = Math.min(.05, rdt) * (RMQ.matches ? .25 : 1); el += dt; U.time.value = el;
     if (!sharp) { const k = Math.min(1, (performance.now() - t0) / 2400), np = .05 + Math.pow(k, 2.2) * (MAXPR - .05); if (np - pr > .04 || k >= 1) { pr = k >= 1 ? MAXPR : np; renderer.setPixelRatio(pr); size(); } if (k >= 1) sharp = true; }
     else if (!win.classList.contains("on")) { perf.acc += Math.min(rdt, .5); perf.n++; if (perf.acc > 2) { const avg = perf.acc / perf.n, want = 1 / perf.fps; perf.acc = 0; perf.n = 0; perf.cool = Math.max(0, perf.cool - 1);
@@ -1797,8 +1807,18 @@
       e.set(tvs.some((t) => t.cur) ? "ok" : "skip", tvs.map((t) => t.cur && t.cur[0]).filter(Boolean).join(" · ")); setProg(.64);
       const f = L("Forging page titles");
       if (!skipped && window.__dryAll && window.__title3D && FONT3D) { const list = window.__dryAll(); let i = 0;
-        for (const [txt, kind] of list) { if (skipped) break; try { window.__title3D(txt, kind); window.__title3D(txt, kind, true); } catch (_) {} if (++i % 2 === 0 || i === list.length) { f.note = `${i}/${list.length}`; paint(f); setProg(.64 + .22 * i / list.length); await sleep(0); } }
+        for (const [txt, kind] of list) { if (skipped) break; try { window.__title3D(txt, kind); } catch (_) {} if (++i % 2 === 0 || i === list.length) { f.note = `${i}/${list.length}`; paint(f); setProg(.64 + .22 * i / list.length); await sleep(0); } }
         f.set(skipped ? "skip" : "ok"); } else f.set("skip");
+      setProg(.8);
+      const h = L("Pre-building pages");
+      if (!skipped && window.__prebuild) { let r = null; try { r = window.__prebuild(); } catch (_) {} h.set(r ? "ok" : "skip", r ? `${r.pages} pages` : "");
+        if (r && r.imgs.length) { const ph = L("Decoding photos"); let n = 0, k = 0; const all = r.imgs, LIM = MOBILE ? 4 : 6;
+          await new Promise((res) => { const next = () => { if (skipped || k >= all.length) { if (n >= Math.min(k, all.length) || skipped) res(); return; } const im = all[k++];
+              const fin = () => { n++; ph.note = `${n}/${all.length}`; paint(ph); setProg(.8 + .06 * n / all.length); if (n >= all.length) res(); else next(); };
+              (im.decode ? im.decode() : Promise.resolve()).then(fin, fin); };
+            for (let i = 0; i < LIM; i++) next(); setTimeout(res, MOBILE ? 9000 : 14000); });
+          ph.set(skipped ? "skip" : "ok", `${n}/${all.length}`); } }
+      else h.set("skip");
       setProg(.86);
       const g = L("Compiling shaders, uploading textures"); await sleep(40);
       if (!skipped) { let nt = 0; try { updateEnv(); renderer.compile(scene, camera); } catch (_) {}
